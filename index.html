@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEO GOGO SLOT — Aタイプ スロットシミュレーター</title>
+<style>
+:root{
+  --bg:#07060b; --panel:#14121c; --panel2:#1c1928; --line:#2d2940; --text:#e9e6f5; --mute:#8c87a3;
+  --big:#ff3b4e; --reg:#3b8bff; --led:#ff5a1f; --ledOff:#3a140a; --gold:#ffd25a;
+  --cellH:74px; --reelW:126px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;}
+body{min-height:100vh;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% -5%, rgba(160,70,255,.22), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 0% 100%, rgba(255,40,140,.10), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 100% 100%, rgba(40,120,255,.10), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 2px, transparent 2px 120px),
+    var(--bg);
+  transition: filter .6s;
+}
+button{font-family:inherit}
+.layout{display:grid;grid-template-columns:250px minmax(560px,640px) 270px;gap:18px;justify-content:center;padding:14px 12px 40px;align-items:start}
+@media (max-width:1220px){ .layout{grid-template-columns:minmax(0,640px);} .side{order:2} }
+header.top{display:flex;justify-content:center;align-items:baseline;gap:12px;padding:10px 0 0;color:var(--mute);font-size:12px;letter-spacing:.2em}
+header.top b{color:#fff;font-size:15px;letter-spacing:.3em}
+
+/* ===== side panels ===== */
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.15em;color:#c9b8ff;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.btn{background:#26223a;border:1px solid #3d3758;color:var(--text);border-radius:6px;padding:6px 9px;font-size:12px;cursor:pointer;transition:.12s}
+.btn:hover{background:#332d4d}
+.btn:active{transform:translateY(1px)}
+.btn.on{background:linear-gradient(180deg,#a23cff,#ff3fb4);border-color:#ff8ad8;color:#fff;box-shadow:0 0 10px rgba(255,63,180,.5)}
+.btn.warn{border-color:#7a3048;background:#3a1a26}
+.btn.set{width:32px;padding:6px 0;text-align:center}
+.small{font-size:11px;color:var(--mute);line-height:1.6}
+.switch{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:6px 0;gap:8px}
+.tog{position:relative;width:42px;height:22px;border-radius:11px;background:#2a2638;border:1px solid #423b5c;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8c87a3;transition:.15s}
+.tog.on{background:#7b2bd6;border-color:#c07bff}.tog.on::after{left:22px;background:#fff}
+input[type=range]{width:100%;accent-color:#c45cff}
+table.ref{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+table.ref th,table.ref td{padding:3px 2px;text-align:right;border-bottom:1px solid #2a2638}
+table.ref th{color:#b9a9ef;font-weight:600}
+table.ref td:first-child,table.ref th:first-child{text-align:center}
+table.ref tr.cur td{background:rgba(255,63,180,.15)}
+.kv{display:grid;grid-template-columns:1fr auto auto;gap:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.kv span:nth-child(3n+1){color:#cfc8ea}
+.kv span:nth-child(3n+2){text-align:right;color:#fff;font-weight:700}
+.kv span:nth-child(3n){text-align:right;color:#ffb35a}
+.reveal{font-size:13px;margin-top:6px;padding:8px;border-radius:6px;background:#0d0b14;border:1px dashed #4a4266;text-align:center}
+.reveal b{font-size:22px;color:#ff5ad8}
+kbd{background:#2a2638;border:1px solid #4a4266;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;font-family:inherit}
+
+/* ===== data lamp ===== */
+.datalamp{background:linear-gradient(180deg,#1a1a1e,#0b0b0d);border:2px solid #333;border-radius:12px 12px 6px 6px;padding:10px 12px 12px;box-shadow:0 0 0 3px #0a0a0a, 0 10px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+.dl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dl-brand{font-size:10px;letter-spacing:.35em;color:#888}
+.dl-no{font-size:11px;color:#bbb;background:#222;border-radius:3px;padding:1px 8px;letter-spacing:.15em}
+.dl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dl-cell{background:#050505;border:1px solid #222;border-radius:5px;padding:4px 6px 5px;display:flex;flex-direction:column;align-items:center}
+.dl-cell label{font-size:10px;color:#aaa;letter-spacing:.1em;align-self:flex-start}
+.dl-cell.big label{color:#ff6b78}.dl-cell.reg label{color:#6ba6ff}
+.seg{display:block}
+.dl-mid{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px}
+.hist{background:#050505;border:1px solid #222;border-radius:5px;padding:4px 6px}
+.hist .bars{display:flex;align-items:flex-end;gap:3px;height:74px;border-bottom:1px solid #333}
+.hbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.hbar i{display:block;width:100%;border-radius:2px 2px 0 0;min-height:2px;transition:height .4s}
+.hbar.B i{background:linear-gradient(180deg,#ff8a94,#d0182c);box-shadow:0 0 6px rgba(255,59,78,.6)}
+.hbar.R i{background:linear-gradient(180deg,#8cbcff,#1e5fd6);box-shadow:0 0 6px rgba(59,139,255,.6)}
+.hbar em{position:absolute;top:-1px;font-style:normal;font-size:8px;font-weight:700}
+.hbar.B em{color:#ff7b86}.hbar.R em{color:#7bb0ff}
+.hist .nums{display:flex;gap:3px}.hist .nums span{flex:1;text-align:center;font-size:9px;color:#ffb35a;font-variant-numeric:tabular-nums}
+.hist label,.graph label{font-size:10px;color:#aaa;letter-spacing:.1em}
+.graph{background:#050505;border:1px solid #222;border-radius:5px;padding:4px 6px}
+.graph canvas{width:100%;height:96px;display:block}
+
+/* ===== cabinet ===== */
+.cabinet{margin-top:14px;border-radius:22px 22px 14px 14px;padding:14px;position:relative;
+  background:linear-gradient(160deg,#3a3550 0%,#1e1b2b 30%,#141220 70%,#2a2540 100%);
+  box-shadow:0 0 0 2px #0a0910, 0 0 0 4px #4b4566, 0 20px 50px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.12);
+  transition: box-shadow .6s}
+.cabinet.in-BIG{box-shadow:0 0 0 2px #0a0910, 0 0 0 4px #ff3b4e, 0 0 60px rgba(255,59,78,.55), inset 0 2px 0 rgba(255,255,255,.12)}
+.cabinet.in-REG{box-shadow:0 0 0 2px #0a0910, 0 0 0 4px #3b8bff, 0 0 60px rgba(59,139,255,.55), inset 0 2px 0 rgba(255,255,255,.12)}
+.marquee{position:relative;height:74px;border-radius:14px;background:radial-gradient(ellipse at 50% 120%,#5b1fa0,#1b0b30 70%);overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid #0b0812}
+.bulbs{position:absolute;inset:4px;border-radius:10px;pointer-events:none;
+  background:
+   radial-gradient(circle,#ffe9a6 0 2px,transparent 3px) 0 0/16px 100% repeat-x,
+   radial-gradient(circle,#ffe9a6 0 2px,transparent 3px) 8px 100%/16px 100% repeat-x;
+  opacity:.85; animation:bulb 1.2s steps(2) infinite}
+@keyframes bulb{50%{filter:hue-rotate(160deg) brightness(1.4)}}
+.logo{position:relative;font-weight:900;font-size:34px;letter-spacing:.08em;font-style:italic;
+  background:linear-gradient(180deg,#fff 0%,#ffd7f6 40%,#ff4fd1 60%,#8a2bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 8px rgba(255,79,209,.7)) drop-shadow(0 2px 0 #2a0a40)}
+.logo small{font-size:12px;letter-spacing:.4em;display:block;text-align:center;font-style:normal;-webkit-text-fill-color:#ffd25a;margin-top:-4px}
+.msg{margin:8px auto 0;width:78%;text-align:center;font-size:12px;color:#ffd25a;letter-spacing:.2em;text-shadow:0 0 6px rgba(255,210,90,.8);height:22px;line-height:20px;background:#0a0710;border:1px solid #2c2340;border-radius:4px;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+
+.reelzone{display:grid;grid-template-columns:44px auto 44px;gap:10px;margin-top:10px;align-items:stretch;justify-content:center}
+.sidelamps{display:flex;flex-direction:column;justify-content:space-around;gap:6px;padding:6px 0}
+.sl{font-size:9px;font-weight:800;text-align:center;border-radius:4px;padding:5px 0;background:#1a1626;color:#4b4560;border:1px solid #2e2840;letter-spacing:.05em;transition:.1s}
+.sl.on{color:#fff;background:#ff5a1f;border-color:#ffb08a;box-shadow:0 0 10px #ff5a1f}
+.sl.bet.on{background:#ff2f6a;box-shadow:0 0 10px #ff2f6a}
+.sl.rep.on{background:#1f9bff;border-color:#9fd5ff;box-shadow:0 0 10px #1f9bff}
+.sl.wait.on{background:#e6b400;color:#211;box-shadow:0 0 10px #e6b400}
+.bezel{position:relative;border-radius:10px;padding:10px;background:linear-gradient(180deg,#9da0b5,#3c3f52 20%,#1b1d27 80%,#6b6e85);box-shadow:inset 0 0 0 2px #0c0c12, 0 2px 0 rgba(255,255,255,.2)}
+.reels{position:relative;display:flex;justify-content:center;gap:8px;background:#050507;padding:6px;border-radius:6px}
+.reel{position:relative;width:var(--reelW);height:calc(var(--cellH)*3);overflow:hidden;border-radius:4px;
+  background:linear-gradient(90deg,#c9c6bd,#fbfaf4 22%,#fffef9 50%,#fbfaf4 78%,#c9c6bd);transition:filter .08s}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.08) 18%,rgba(255,255,255,.08) 50%,rgba(0,0,0,.08) 82%,rgba(0,0,0,.55) 100%),
+             linear-gradient(90deg,rgba(0,0,0,.25),transparent 18%,transparent 82%,rgba(0,0,0,.25))}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.cell{height:var(--cellH);display:flex;align-items:center;justify-content:center}
+.cell svg{width:92%;height:92%;overflow:visible}
+.reel.blur .strip{filter:url(#mblur)}
+.reels.dark .reel{filter:brightness(.12)}
+.reels.flash .reel{filter:brightness(1.25) saturate(1.2)}
+.lines{position:absolute;inset:6px;pointer-events:none;width:calc(100% - 12px);height:calc(100% - 12px)}
+.lines line{stroke:#ffe14d;stroke-width:4;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 4px #ff0)}
+.lines line.on{animation:lineblink .32s steps(2) 6 forwards}
+@keyframes lineblink{0%{opacity:.95}100%{opacity:.15}}
+.glass{position:absolute;inset:0;pointer-events:none;border-radius:6px;background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06) 100%)}
+
+.lowpanel{display:grid;grid-template-columns:170px 1fr;gap:12px;margin-top:12px;align-items:center}
+/* GOGO lamp */
+.gogo{position:relative;height:84px;border-radius:44px 44px 18px 18px;border:3px solid #1a1222;background:radial-gradient(ellipse at 50% 60%,#2a1834,#120a18);overflow:hidden;
+  box-shadow:inset 0 4px 12px rgba(0,0,0,.8), 0 2px 0 rgba(255,255,255,.08);transition:background .05s, box-shadow .05s}
+.gogo svg{position:absolute;inset:0;width:100%;height:100%}
+.gogo .txt{fill:#2e1f38;stroke:#3e2c4a;stroke-width:1.5;transition:fill .05s}
+.gogo .shine{opacity:0}
+.gogo.on{background:radial-gradient(ellipse at 50% 55%,#ffd6f6 0%,#ff4fd0 28%,#b02cff 62%,#43007a 100%);
+  box-shadow:0 0 22px 6px rgba(255,63,200,.75),0 0 60px 18px rgba(150,40,255,.45),inset 0 0 18px rgba(255,255,255,.5);animation:gogoPulse 1.6s ease-in-out infinite}
+.gogo.on .txt{fill:#fff;stroke:#6a0090;stroke-width:2.5;filter:url(#gogoGlow)}
+.gogo.on .shine{opacity:.65}
+@keyframes gogoPulse{50%{box-shadow:0 0 30px 9px rgba(255,63,200,.9),0 0 80px 26px rgba(150,40,255,.5),inset 0 0 22px rgba(255,255,255,.6)}}
+.gogo.rainbow{background:conic-gradient(from 0deg,#ff004c,#ff9a00,#ffe600,#2bff6a,#00c8ff,#7a3cff,#ff00d4,#ff004c);
+  animation:rainbowSpin 1.1s linear infinite;box-shadow:0 0 30px 10px rgba(255,255,255,.6),0 0 80px 24px rgba(255,120,220,.6)}
+@keyframes rainbowSpin{to{filter:hue-rotate(360deg)}}
+.gogo.flicker{animation:flick .12s steps(2) 3}
+@keyframes flick{50%{background:#000;box-shadow:none}}
+.leds{display:grid;grid-template-columns:auto auto auto;gap:8px;justify-content:end}
+.led{background:#0a0303;border:2px solid #241010;border-radius:6px;padding:4px 6px 3px;box-shadow:inset 0 0 10px rgba(0,0,0,.9)}
+.led label{display:block;font-size:9px;color:#b77;letter-spacing:.2em;text-align:center}
+
+.deck{margin-top:14px;padding:14px 12px 16px;border-radius:12px;background:linear-gradient(180deg,#2b2740,#16141f);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.5);
+  display:grid;grid-template-columns:auto auto 1fr;gap:16px;align-items:end}
+.maxbet{width:78px;height:46px;border-radius:8px;border:2px solid #6b5c1d;background:linear-gradient(180deg,#ffe27a,#c49600);color:#3a2a00;font-weight:900;font-size:12px;cursor:pointer;
+  box-shadow:0 4px 0 #6b5300,0 0 14px rgba(255,210,90,.4)}
+.maxbet:active,.maxbet.press{transform:translateY(3px);box-shadow:0 1px 0 #6b5300}
+.maxbet.off{filter:grayscale(.8) brightness(.55);box-shadow:0 4px 0 #2a2200}
+.lever{position:relative;width:60px;height:72px;cursor:pointer}
+.lever .base{position:absolute;bottom:0;left:12px;width:36px;height:16px;border-radius:6px;background:linear-gradient(180deg,#666,#222)}
+.lever .arm{position:absolute;bottom:10px;left:27px;width:6px;height:52px;border-radius:3px;background:linear-gradient(90deg,#999,#eee,#888);transform-origin:50% 100%;transition:transform .09s}
+.lever .knob{position:absolute;top:-14px;left:-9px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9ab8,#e0004e 60%,#7a0028);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.lever.pull .arm{transform:rotate(22deg) scaleY(.92)}
+.stops{display:flex;justify-content:center;gap:24px;padding-right:6px}
+.stopbtn{width:64px;height:40px;border-radius:10px 10px 12px 12px;border:2px solid #1a3550;cursor:pointer;font-size:10px;font-weight:800;color:#183048;
+  background:linear-gradient(180deg,#203040,#101820);box-shadow:0 5px 0 #070b10;transition:background .1s, box-shadow .1s}
+.stopbtn.ready{background:radial-gradient(ellipse at 50% 30%,#d4f3ff,#33b6ff 45%,#0a5fb0);color:#062040;box-shadow:0 5px 0 #063060,0 0 16px rgba(51,182,255,.75)}
+.stopbtn.press{transform:translateY(4px);box-shadow:0 1px 0 #063060}
+.tray{margin-top:10px;display:flex;justify-content:space-between;font-size:12px;color:#cfc8ea;background:#0d0b14;border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums;border:1px solid #2a2638}
+.tray b{color:#ffd25a}
+.tray .neg{color:#6ba6ff}.tray .pos{color:#ff6b78}
+
+/* freeze */
+@media (max-width:680px){
+  :root{--cellH:54px;--reelW:86px}
+  header.top{flex-direction:column;align-items:center;gap:2px}
+  .layout{padding:8px 6px 30px}
+  .cabinet{padding:10px}
+  .logo{font-size:26px}
+  .reelzone{grid-template-columns:32px auto 32px;gap:6px}
+  .sl{font-size:7px}
+  .bezel{padding:6px}
+  .reels{gap:5px;padding:4px}
+  .lowpanel{grid-template-columns:110px 1fr;gap:8px}
+  .gogo{height:60px}
+  .led svg{height:24px;width:auto}
+  .leds{gap:4px}
+  .dl-grid{grid-template-columns:repeat(2,1fr)}
+  .dl-mid{grid-template-columns:1fr}
+  .deck{gap:10px;padding:10px 8px 12px}
+  .stops{gap:8px}
+  .stopbtn{width:56px}
+  .maxbet{width:62px}
+}
+#freezeVeil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:20}
+body.freeze #freezeVeil{opacity:.86}
+body.freeze .cabinet{position:relative;z-index:30}
+body.freeze .reels .reel{filter:brightness(.38) saturate(.5);transition:filter 1.2s}
+body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe600,#2bff6a,#00c8ff,#ff00d4,#ff004c);opacity:.35;transition:opacity .2s;animation:rainbowSpin .8s linear infinite}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:rgba(20,10,30,.92);border:1px solid #ff7ad8;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="freezeVeil"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ===== SVG 図柄定義（外部画像なし） ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="mblur" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 3.2"/></filter>
+    <filter id="gogoGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset=".45" stop-color="#ff1020"/><stop offset="1" stop-color="#9a0010"/></linearGradient>
+    <radialGradient id="gGrape" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#e9b8ff"/><stop offset=".35" stop-color="#9b36e0"/><stop offset="1" stop-color="#3d0a6a"/></radialGradient>
+    <radialGradient id="gCherry" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".3" stop-color="#ff2b3b"/><stop offset="1" stop-color="#7a0010"/></radialGradient>
+    <linearGradient id="gRep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset=".5" stop-color="#1279e0"/><stop offset="1" stop-color="#0a3f8a"/></linearGradient>
+    <linearGradient id="gBell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".4" stop-color="#ffcc1a"/><stop offset="1" stop-color="#a06a00"/></linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9dff7a"/><stop offset="1" stop-color="#1c8a1c"/></linearGradient>
+    <linearGradient id="gHat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3fb4"/><stop offset=".33" stop-color="#ff3fb4"/><stop offset=".33" stop-color="#ffd21a"/><stop offset=".66" stop-color="#ffd21a"/><stop offset=".66" stop-color="#28b6ff"/><stop offset="1" stop-color="#28b6ff"/></linearGradient>
+
+    <symbol id="sym-7" viewBox="0 0 100 70">
+      <path d="M26 8 H80 V21 L54 63 H35 L59 22 H26 Z" fill="none" stroke="#2a0006" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M26 8 H80 V21 L54 63 H35 L59 22 H26 Z" fill="url(#g7)" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M30 11 H76 V14 H30 Z" fill="#fff" opacity=".45"/>
+    </symbol>
+    <symbol id="sym-B" viewBox="0 0 100 70">
+      <rect x="10" y="15" width="80" height="40" rx="5" fill="#111" stroke="#2a2a2a" stroke-width="3"/>
+      <rect x="14" y="19" width="72" height="4" fill="#e8e8e8"/><rect x="14" y="47" width="72" height="4" fill="#e8e8e8"/>
+      <text x="50" y="44.5" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="21" fill="#fff" letter-spacing="2">BAR</text>
+    </symbol>
+    <symbol id="sym-G" viewBox="0 0 100 70">
+      <path d="M50 14 C50 8 54 4 58 3" stroke="#5a3a10" stroke-width="3" fill="none"/>
+      <path d="M52 10 C60 0 76 4 78 10 C70 14 58 15 52 10Z" fill="url(#gLeaf)" stroke="#145c14" stroke-width="1.2"/>
+      <g stroke="#2a0548" stroke-width="1.3">
+        <circle cx="35" cy="22" r="9" fill="url(#gGrape)"/><circle cx="51" cy="21" r="9" fill="url(#gGrape)"/><circle cx="67" cy="22" r="9" fill="url(#gGrape)"/>
+        <circle cx="43" cy="36" r="9" fill="url(#gGrape)"/><circle cx="59" cy="36" r="9" fill="url(#gGrape)"/>
+        <circle cx="51" cy="50" r="9" fill="url(#gGrape)"/>
+        <circle cx="35" cy="50" r="7" fill="url(#gGrape)" opacity=".0"/>
+      </g>
+    </symbol>
+    <symbol id="sym-C" viewBox="0 0 100 70">
+      <path d="M36 42 C40 26 50 14 58 8 M64 40 C62 26 60 16 58 8" stroke="#2c7a14" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M58 8 C66 2 80 6 82 12 C72 16 63 14 58 8Z" fill="url(#gLeaf)" stroke="#145c14" stroke-width="1.2"/>
+      <circle cx="35" cy="50" r="13" fill="url(#gCherry)" stroke="#4a0008" stroke-width="1.5"/>
+      <circle cx="65" cy="47" r="13" fill="url(#gCherry)" stroke="#4a0008" stroke-width="1.5"/>
+      <ellipse cx="30" cy="45" rx="3.5" ry="2.2" fill="#fff" opacity=".8"/><ellipse cx="60" cy="42" rx="3.5" ry="2.2" fill="#fff" opacity=".8"/>
+    </symbol>
+    <symbol id="sym-R" viewBox="0 0 100 70">
+      <rect x="8" y="20" width="84" height="30" rx="15" fill="url(#gRep)" stroke="#06306a" stroke-width="2.5"/>
+      <rect x="16" y="23" width="68" height="7" rx="3.5" fill="#fff" opacity=".3"/>
+      <text x="50" y="41.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" fill="#fff" stroke="#06306a" stroke-width=".8" letter-spacing="1">REPLAY</text>
+    </symbol>
+    <symbol id="sym-P" viewBox="0 0 100 70">
+      <path d="M30 56 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l4 -5 v10 H26 v-10Z" fill="#fff" stroke="#c0128a" stroke-width="1.5"/>
+      <circle cx="50" cy="38" r="15" fill="#fff4ec" stroke="#7a3a5a" stroke-width="1.5"/>
+      <path d="M33 26 L50 2 L67 26Z" fill="url(#gHat)" stroke="#5a1046" stroke-width="1.5"/>
+      <circle cx="50" cy="3" r="4" fill="#fff" stroke="#5a1046" stroke-width="1.2"/>
+      <path d="M41 32 l2 -4 l2 4 l-2 4z M55 32 l2 -4 l2 4 l-2 4z" fill="#2a8cff"/>
+      <circle cx="43" cy="32" r="1.6" fill="#111"/><circle cx="57" cy="32" r="1.6" fill="#111"/>
+      <circle cx="50" cy="39" r="4" fill="#ff1a3a"/>
+      <path d="M42 44 Q50 51 58 44" stroke="#e0103a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sym-L" viewBox="0 0 100 70">
+      <circle cx="50" cy="9" r="4" fill="url(#gBell)" stroke="#6a4600" stroke-width="1.2"/>
+      <path d="M50 12 C35 12 32 26 32 38 L25 52 H75 L68 38 C68 26 65 12 50 12Z" fill="url(#gBell)" stroke="#6a4600" stroke-width="2"/>
+      <path d="M40 20 C37 26 37 34 37 40" stroke="#fff" stroke-width="3" opacity=".6" fill="none" stroke-linecap="round"/>
+      <rect x="24" y="50" width="52" height="5" rx="2.5" fill="#d99c00" stroke="#6a4600" stroke-width="1.2"/>
+      <circle cx="50" cy="60" r="5" fill="url(#gBell)" stroke="#6a4600" stroke-width="1.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top"><b>NEO GOGO SLOT</b><span>A-TYPE / 21コマ / 最大4コマスベリ</span></header>
+
+<div class="layout">
+  <!-- ===== 左パネル ===== -->
+  <aside class="side" id="leftSide">
+    <div class="card">
+      <h3>設定 <span class="small" id="setLabel">設定 ?</span></h3>
+      <div class="row" id="setBtns"></div>
+      <div class="row">
+        <button class="btn" id="btnRandomNew">ランダム設定で新台</button>
+        <button class="btn warn" id="btnReset">データリセット</button>
+      </div>
+      <div class="row"><button class="btn" id="btnPeek">覗き見 / 答え合わせ</button></div>
+      <div class="reveal" id="revealBox" hidden></div>
+      <div class="small">設定ボタンでの変更はデータを保持したまま内部設定のみ切り替えます。</div>
+    </div>
+    <div class="card">
+      <h3>サウンド</h3>
+      <div class="switch">音量 <input type="range" id="vol" min="0" max="100" value="60" style="width:140px"></div>
+      <div class="switch">ガコッ音 <div class="tog on" id="togGako" title="OFFで無音告知モード"></div></div>
+      <div class="switch">ボーナスBGM <div class="tog on" id="togBgm"></div></div>
+      <div class="row"><button class="btn" id="btnGakoTest">▶ ガコッ試聴</button><button class="btn" id="btnFanTest">▶ ファンファーレ</button></div>
+    </div>
+    <div class="card">
+      <h3>ボーナス消化</h3>
+      <div class="switch">スピード消化モード <div class="tog" id="togSpeed"></div></div>
+      <div class="small">ON: BIGを4G・REGを2Gで消化（獲得枚数は通常消化と同じ）</div>
+    </div>
+    <div class="card">
+      <h3>テスト用</h3>
+      <div class="row">
+        <button class="btn" id="btnForceFreeze">フリーズ強制</button>
+        <button class="btn" id="btnForceBig">次G BIG</button>
+        <button class="btn" id="btnForceReg">次G REG</button>
+      </div>
+      <div class="small" id="forceInfo">—</div>
+    </div>
+  </aside>
+
+  <!-- ===== 中央：データランプ＋筐体 ===== -->
+  <main>
+    <section class="datalamp" aria-label="データカウンター">
+      <div class="dl-top"><span class="dl-brand">DATA COUNTER</span><span class="dl-no">台番号 777</span></div>
+      <div class="dl-grid">
+        <div class="dl-cell big"><label>BIG</label><span id="dBig"></span></div>
+        <div class="dl-cell reg"><label>REG</label><span id="dReg"></span></div>
+        <div class="dl-cell"><label>スタート</label><span id="dCur"></span></div>
+        <div class="dl-cell"><label>総回転</label><span id="dTot"></span></div>
+        <div class="dl-cell"><label>合算 1/</label><span id="dSum"></span></div>
+        <div class="dl-cell big"><label>BIG 1/</label><span id="dBigP"></span></div>
+        <div class="dl-cell reg"><label>REG 1/</label><span id="dRegP"></span></div>
+        <div class="dl-cell"><label>最大ハマリ</label><span id="dMax"></span></div>
+      </div>
+      <div class="dl-mid">
+        <div class="hist"><label>ボーナス履歴（左が最新）</label><div class="bars" id="histBars"></div><div class="nums" id="histNums"></div></div>
+        <div class="graph"><label>スランプグラフ（差枚）</label><canvas id="slump"></canvas></div>
+      </div>
+    </section>
+
+    <section class="cabinet" id="cabinet">
+      <div class="marquee"><div class="bulbs"></div><div class="logo">NEO GOGO<small>A-TYPE SLOT</small></div></div>
+      <div class="msg" id="msg"></div>
+      <div class="reelzone">
+        <div class="sidelamps">
+          <div class="sl bet" id="bl1">1BET</div><div class="sl bet" id="bl2">2BET</div><div class="sl bet" id="bl3">3BET</div>
+        </div>
+        <div class="bezel">
+          <div class="reels" id="reels">
+            <div class="reel" data-r="0"><div class="strip"></div></div>
+            <div class="reel" data-r="1"><div class="strip"></div></div>
+            <div class="reel" data-r="2"><div class="strip"></div></div>
+            <svg class="lines" id="lines" viewBox="0 0 300 210" preserveAspectRatio="none">
+              <line x1="4" y1="35" x2="296" y2="35"/><line x1="4" y1="105" x2="296" y2="105"/><line x1="4" y1="175" x2="296" y2="175"/>
+              <line x1="10" y1="20" x2="290" y2="190"/><line x1="10" y1="190" x2="290" y2="20"/>
+            </svg>
+            <div class="glass"></div>
+          </div>
+        </div>
+        <div class="sidelamps">
+          <div class="sl" id="lInsert">INSERT</div><div class="sl rep" id="lReplay">REPLAY</div><div class="sl" id="lStart">START</div><div class="sl wait" id="lWait">WAIT</div>
+        </div>
+      </div>
+      <div class="lowpanel">
+        <div class="gogo" id="gogo" title="GOGO!ランプ">
+          <svg viewBox="0 0 170 84">
+            <ellipse class="shine" cx="85" cy="20" rx="60" ry="10" fill="#fff"/>
+            <text class="txt" x="85" y="58" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="1">GOGO!</text>
+          </svg>
+        </div>
+        <div class="leds">
+          <div class="led"><label>CREDIT</label><span id="ledCredit"></span></div>
+          <div class="led"><label id="ledMidLabel">GAME</label><span id="ledMid"></span></div>
+          <div class="led"><label>PAYOUT</label><span id="ledPay"></span></div>
+        </div>
+      </div>
+      <div class="deck">
+        <button class="maxbet" id="btnBet">MAX<br>BET</button>
+        <div class="lever" id="lever" title="レバーON (Space)"><div class="base"></div><div class="arm"><div class="knob"></div></div></div>
+        <div class="stops">
+          <button class="stopbtn" data-r="0">STOP</button>
+          <button class="stopbtn" data-r="1">STOP</button>
+          <button class="stopbtn" data-r="2">STOP</button>
+        </div>
+      </div>
+      <div class="tray">
+        <span>持ちメダル <b id="tTray">0</b></span>
+        <span>投資 <b id="tInv">0</b></span>
+        <span>差枚 <b id="tDiff">0</b></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 右パネル ===== -->
+  <aside class="side" id="rightSide">
+    <div class="card">
+      <h3>オートプレイ</h3>
+      <div class="row">
+        <button class="btn auto on" data-a="0">OFF</button>
+        <button class="btn auto" data-a="1">1倍速</button>
+        <button class="btn auto" data-a="10">10倍速</button>
+        <button class="btn auto" data-a="100">ターボ</button>
+      </div>
+      <div class="switch">ボーナス当選（ランプ点灯）で停止 <div class="tog on" id="togAutoStop"></div></div>
+      <div class="small">オートは左BAR狙い・ランプ点灯後は7狙いで目押しします。</div>
+    </div>
+    <div class="card">
+      <h3>小役カウンター <span class="small">通常時</span></h3>
+      <div class="kv" id="smallKv"></div>
+    </div>
+    <div class="card">
+      <h3>設定差（参考）</h3>
+      <table class="ref" id="refTable"></table>
+      <div class="small">機械割は完全攻略時の理論値（本機のスペックから算出）。</div>
+    </div>
+    <div class="card">
+      <h3>操作</h3>
+      <div class="small">
+        <kbd>Space</kbd> BET＋レバーON<br>
+        <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 左・中・右ストップ<br>
+        <kbd>B</kbd> MAX BET<br><br>
+        配当：ぶどう8 / チェリー2 / ピエロ10 / ベル14 / リプレイ<br>
+        BIG = 7-7-7（約240枚）　REG = 7-7-BAR（約96枚）<br>
+        チェリーは左リールのみで成立。中段チェリーはプレミアム。
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+/* ==LOGIC== */
+// ---------- リール配列（上→下の並び / 中段 = s, 上段 = s-1, 下段 = s+1） ----------
+// 7=赤7 B=BAR G=ぶどう C=チェリー R=リプレイ P=ピエロ L=ベル
+const N = 21;
+const STRIPS = [
+  'R7GCBRGPGLR7GCBRGPGRG'.split(''), // 左：チェリー-BAR 隣接×2（BAR狙いでチェリー角停止）
+  'RG7PGRGLBGRG7CGRGPBRG'.split(''), // 中
+  'RG7CGRPGBLRG7GPRGBGRL'.split(''), // 右：7直下にチェリー（ゲチェナ）
+];
+const mod = (a) => ((a % N) + N) % N;
+const symAt = (r, s, row) => STRIPS[r][mod(s - 1 + row)];
+// 有効ライン: [左row, 中row, 右row]  row 0=上 1=中 2=下
+const LINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [0, 1, 2], [2, 1, 0]];
+const LINE_NAMES = ['上段', '中段', '下段', '右下がり', '右上がり'];
+const PAY = { replay: 0, grape: 8, cherry: 2, pierrot: 10, bell: 14, BIG: 0, REG: 0 };
+const BONUS_GRAPE_PAY = 15;
+
+function evalWins(pos) {
+  const ws = [];
+  for (let i = 0; i < 5; i++) {
+    const L = LINES[i];
+    const a = symAt(0, pos[0], L[0]), b = symAt(1, pos[1], L[1]), c = symAt(2, pos[2], L[2]);
+    if (a === 'C') ws.push({ type: 'cherry', line: i });
+    if (a === b && b === c) {
+      const t = { G: 'grape', R: 'replay', P: 'pierrot', L: 'bell', '7': 'BIG' }[a];
+      if (t) ws.push({ type: t, line: i });
+    } else if (a === '7' && b === '7' && c === 'B') ws.push({ type: 'REG', line: i });
+  }
+  return ws;
+}
+
+// リーチ目（ボーナス成立中のみ出現させる停止形）: 入賞なしが前提
+function isReachMe(pos) {
+  // A: 左BAR上段 ＋ 小役(ぶどう/リプレイ)テンパイハズレ
+  if (symAt(0, pos[0], 0) === 'B') {
+    for (const L of LINES) {
+      if (L[0] === 0) continue;
+      const a = symAt(0, pos[0], L[0]), b = symAt(1, pos[1], L[1]);
+      if (a === b && (a === 'G' || a === 'R')) return true;
+    }
+  }
+  // B: 中段リプレイ・リプレイ・ハズレ
+  if (symAt(0, pos[0], 1) === 'R' && symAt(1, pos[1], 1) === 'R') return true;
+  return false;
+}
+function isTenpai7(pos) {
+  for (const L of LINES) if (symAt(0, pos[0], L[0]) === '7' && symAt(1, pos[1], L[1]) === '7') return true;
+  return false;
+}
+
+// ---------- 制御モード ----------
+const MODES = {
+  hz: { allow: [] },
+  grape: { allow: ['grape'] },
+  replay: { allow: ['replay'] },
+  cherry: { allow: ['cherry'], cherry: 'corner' },
+  cherryMid: { allow: ['cherry'], cherry: 'mid' },
+  pierrot: { allow: ['pierrot'] },
+  bell: { allow: ['bell'] },
+  BIG0: { allow: ['BIG'], bonus: 1, reach: 0 }, BIG1: { allow: ['BIG'], bonus: 1, reach: 1 },
+  REG0: { allow: ['REG'], bonus: 1, reach: 0 }, REG1: { allow: ['REG'], bonus: 1, reach: 1 },
+  WAIT0: { allow: [], bonus: 1, reach: 0 }, WAIT1: { allow: [], bonus: 1, reach: 1 },
+};
+
+function finalScore(mode, pos) {
+  const m = MODES[mode];
+  const ws = evalWins(pos);
+  for (const w of ws) if (!m.allow.includes(w.type)) return -1e5; // 非当選役の入賞は絶対禁止
+  if (ws.length) {
+    let sc = 1000;
+    if (m.cherry) {
+      const mid = symAt(0, pos[0], 1) === 'C';
+      if (mid && m.cherry === 'corner') return -1e5; // 通常チェリーは角のみ
+      if (mid && m.cherry === 'mid') sc += 500;       // プレミアム中段チェリー
+      if (!mid && m.cherry === 'mid') sc += 0;
+    }
+    return sc;
+  }
+  let sc = 0;
+  const reach = isReachMe(pos);
+  if (m.bonus) {
+    if (reach && m.reach) sc += 300;
+    if (isTenpai7(pos)) sc += 60;
+  } else if (reach) sc -= 20000; // ハズレ/小役ではリーチ目を出さない
+  return sc;
+}
+
+// 押し位置 p から k コマ滑らせる候補の「見た目」評価
+function localAes(mode, r, p, k) {
+  let a = -2 * k; // 基本はビタ止まり寄り
+  if (r === 0) {
+    const barZone = STRIPS[0][mod(p - 1)] === 'B' || STRIPS[0][mod(p - 2)] === 'B';
+    if (barZone) {
+      if (MODES[mode].bonus) { if (k === 4) a += 250; } // ボーナス中: 4コマスベリで降りてくる
+      else if (STRIPS[0][mod(p - k - 1)] === 'B') a += 200; // ハズレ等: BAR上段ビタ〜1コマ
+    }
+  }
+  return a;
+}
+
+const _memo = new Map();
+function valueAfter(mode, st) {
+  let rem = 0, cnt = 0;
+  for (let i = 0; i < 3; i++) if (st[i] < 0) { rem |= 1 << i; cnt++; }
+  if (!cnt) return finalScore(mode, st);
+  const key = mode + ':' + st[0] + ',' + st[1] + ',' + st[2];
+  const c = _memo.get(key);
+  if (c !== undefined) return c;
+  let tot = 0;
+  const s2 = st.slice();
+  for (let r = 0; r < 3; r++) {
+    if (!(rem >> r & 1)) continue;
+    let sub = 0;
+    for (let p = 0; p < N; p++) {
+      let best = -Infinity;
+      for (let k = 0; k <= 4; k++) {
+        s2[r] = mod(p - k);
+        const v = valueAfter(mode, s2) + localAes(mode, r, p, k);
+        if (v > best) best = v;
+      }
+      sub += best;
+    }
+    s2[r] = -1;
+    tot += sub / N;
+  }
+  const v = tot / cnt;
+  _memo.set(key, v);
+  return v;
+}
+
+// 停止位置決定：押した瞬間の中段コマ p から 0〜4 コマの中で最良の位置
+function decideStop(mode, st, r, p) {
+  let best = -Infinity, bk = 0;
+  const s2 = st.slice();
+  for (let k = 0; k <= 4; k++) {
+    s2[r] = mod(p - k);
+    const v = valueAfter(mode, s2) + localAes(mode, r, p, k);
+    if (v > best + 1e-9) { best = v; bk = k; }
+  }
+  return { pos: mod(p - bk), slide: bk };
+}
+
+// ---------- 設定・内部抽選 ----------
+const SETTINGS = {
+  big: [273.1, 269.7, 266.4, 254.0, 240.9, 229.1],
+  reg: [439.8, 399.6, 331.0, 290.0, 268.6, 229.1],
+  grape: [6.00, 5.95, 5.90, 5.85, 5.80, 5.75],
+};
+const P_REPLAY = 1 / 7.3, P_CHERRY = 1 / 35.6, P_PIERROT = 1 / 1092, P_BELL = 1 / 1092;
+const BIG_CHERRY_RATIO = 0.30, REG_CHERRY_RATIO = 0.40;
+const BIG_NET = 240, REG_NET = 96;
+
+// 通常時の抽選: { small, bonus, dup }
+function drawFlag(setting, bonusInternal, rnd = Math.random) {
+  const i = setting - 1;
+  let r = rnd();
+  const pB = 1 / SETTINGS.big[i], pR = 1 / SETTINGS.reg[i];
+  if (!bonusInternal) {
+    if ((r -= pB * (1 - BIG_CHERRY_RATIO)) < 0) return { small: null, bonus: 'BIG' };
+    if ((r -= pB * BIG_CHERRY_RATIO) < 0) return { small: 'cherry', bonus: 'BIG' };
+    if ((r -= pR * (1 - REG_CHERRY_RATIO)) < 0) return { small: null, bonus: 'REG' };
+    if ((r -= pR * REG_CHERRY_RATIO) < 0) return { small: 'cherry', bonus: 'REG' };
+  } else {
+    r -= pB + pR; // ボーナス内部中はボーナス抽選部分はハズレ扱い
+    if (r < 0) return { small: null, bonus: null };
+  }
+  if ((r -= P_REPLAY) < 0) return { small: 'replay', bonus: null };
+  if ((r -= 1 / SETTINGS.grape[i]) < 0) return { small: 'grape', bonus: null };
+  if ((r -= P_CHERRY) < 0) return { small: 'cherry', bonus: null };
+  if ((r -= P_PIERROT) < 0) return { small: 'pierrot', bonus: null };
+  if ((r -= P_BELL) < 0) return { small: 'bell', bonus: null };
+  return { small: null, bonus: null };
+}
+
+// 理論機械割（完全攻略時の近似）
+function theoreticalRate(setting) {
+  const i = setting - 1;
+  const pB = 1 / SETTINGS.big[i], pR = 1 / SETTINGS.reg[i];
+  const pCh = P_CHERRY + pB * BIG_CHERRY_RATIO + pR * REG_CHERRY_RATIO;
+  const out = 3 * P_REPLAY + PAY.grape / SETTINGS.grape[i] + PAY.cherry * pCh
+    + PAY.pierrot * P_PIERROT + PAY.bell * P_BELL + BIG_NET * pB + REG_NET * pR;
+  // ボーナス揃え G はほぼ 1G（投入 3 枚・払出 0）
+  return out / (3 + 3 * (pB + pR));
+}
+/* ==END LOGIC== */
+
+/* ==================================================================
+   AUDIO — 全効果音を Web Audio API で合成（外部音源なし）
+   ================================================================== */
+const AudioSys = (() => {
+  let ctx = null, master = null, noiseBuf = null, hum = null, bgmTimer = null;
+  const st = { vol: 0.6, gako: true, bgm: true, quiet: false };
+  function ensure() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -8; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.12;
+      master = ctx.createGain(); master.gain.value = st.vol;
+      master.connect(comp); comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  function tone(f, type, t, dur, gain, o = {}) {
+    const c = ensure();
+    const osc = c.createOscillator(); osc.type = type;
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+    if (o.detune) osc.detune.value = o.detune;
+    const g = c.createGain();
+    const a = o.attack ?? 0.003;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + a);
+    if (o.sustain) { g.gain.setValueAtTime(gain, t + dur - (o.release ?? 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+    else g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = osc;
+    if (o.lp) { const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; node.connect(f2); node = f2; }
+    node.connect(g); g.connect(o.dest || master);
+    osc.start(t); osc.stop(t + dur + 0.02);
+    return osc;
+  }
+  function noise(t, dur, gain, type, freq, Q = 1, dest, attack = 0.001) {
+    const c = ensure();
+    const src = c.createBufferSource(); src.buffer = noiseBuf;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = Q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(dest || master);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+  }
+  function distCurve(k) {
+    const n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    return curve;
+  }
+  const ok = () => !st.quiet;
+
+  // ====== ガコッ！ ======
+  function gako(force) {
+    if (!force && (!st.gako || st.quiet)) return;
+    const c = ensure(); const t = c.currentTime + 0.005;
+    // バス: 軽いディストーション → コンプレッサーで音圧
+    const bus = c.createGain(); bus.gain.value = 1.0;
+    const sh = c.createWaveShaper(); sh.curve = distCurve(6); sh.oversample = '4x';
+    const cp = c.createDynamicsCompressor();
+    cp.threshold.value = -24; cp.knee.value = 4; cp.ratio.value = 10; cp.attack.value = 0.0005; cp.release.value = 0.09;
+    const out = c.createGain(); out.gain.value = 1.15;
+    bus.connect(sh); sh.connect(cp); cp.connect(out); out.connect(master);
+    // 1) 低音の打撃（ドンッ）: 150Hz → 40Hz / 0.08s
+    for (const type of ['sine', 'triangle']) {
+      const o = c.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.08);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(type === 'sine' ? 1.0 : 0.5, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.2);
+    }
+    // 2) 中音の金属感（ガコッ）: 矩形波＋ノコギリ波 300〜500Hz / 0.05s
+    [[440, 'square', 0.32], [330, 'sawtooth', 0.22], [497, 'square', 0.14]].forEach(([f, type, gn]) => {
+      const o = c.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.82, t + 0.05);
+      const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 900; bp.gain.value = 6;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gn, t + 0.001);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(bp); bp.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.07);
+    });
+    // 3) 破裂ノイズ（ザッ！）: バンドパス 1000〜2000Hz / 減衰 0.06s
+    noise(t, 0.06, 0.9, 'bandpass', 1500, 0.9, bus, 0.0005);
+    noise(t, 0.03, 0.35, 'bandpass', 2400, 1.2, bus, 0.0005);
+  }
+
+  function lever() { if (!ok()) return; const t = ensure().currentTime;
+    noise(t, 0.035, 0.5, 'highpass', 1800, 0.7); tone(130, 'sine', t, 0.07, 0.45, { to: 55 });
+    tone(1900, 'square', t + 0.01, 0.015, 0.05); }
+  function stop() { if (!ok()) return; const t = ensure().currentTime;
+    tone(820, 'square', t, 0.022, 0.12, { lp: 2500 }); noise(t, 0.02, 0.25, 'bandpass', 3200, 1.5); tone(190, 'sine', t, 0.05, 0.35, { to: 85 }); }
+  function bet() { if (!ok()) return; const t = ensure().currentTime;
+    tone(2093, 'sine', t, 0.07, 0.12); tone(2637, 'sine', t + 0.035, 0.09, 0.1); noise(t, 0.02, 0.08, 'highpass', 5000); }
+  function tick() { if (!ok()) return; const t = ensure().currentTime; tone(1568, 'square', t, 0.03, 0.045, { lp: 4000 }); }
+  function replay() { if (!ok()) return; const t = ensure().currentTime;
+    tone(1046, 'triangle', t, 0.09, 0.2); tone(1318, 'triangle', t + 0.07, 0.09, 0.2); tone(1568, 'triangle', t + 0.14, 0.14, 0.2); }
+  function cherry() { if (!ok()) return; const t = ensure().currentTime; [1318, 1760, 1318, 1760].forEach((f, i) => tone(f, 'square', t + i * 0.05, 0.05, 0.06, { lp: 5000 })); }
+  function glitch() { if (!ok()) return; const t = ensure().currentTime; tone(60, 'sawtooth', t, 0.05, 0.05, { lp: 300 }); }
+
+  // リール回転音（モーターのうなり）
+  function humStart() {
+    if (!ok() || hum) return;
+    const c = ensure(); const t = c.currentTime;
+    const src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 47;
+    const of = c.createBiquadFilter(); of.type = 'lowpass'; of.frequency.value = 160;
+    const lfo = c.createOscillator(); lfo.frequency.value = 9.3; const lg = c.createGain(); lg.gain.value = 0.01;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.12);
+    lfo.connect(lg); lg.connect(g.gain);
+    src.connect(f); f.connect(g); o.connect(of); of.connect(g); g.connect(master);
+    src.start(t); o.start(t); lfo.start(t);
+    hum = { src, o, lfo, g };
+  }
+  function humStop() {
+    if (!hum) return; const c = ensure(); const t = c.currentTime; const h = hum; hum = null;
+    h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    [h.src, h.o, h.lfo].forEach(n => n.stop(t + 0.1));
+  }
+
+  function seq(notes, bpm, type, gain, t0, o = {}) {
+    const b = 60 / bpm;
+    for (const [n, s, d] of notes) if (n != null) tone(midi(n), type, t0 + s * b, d * b * 0.95, gain, { sustain: true, release: 0.04, attack: 0.005, ...o });
+  }
+  function fanfare(type) {
+    if (!ok()) return; const t = ensure().currentTime + 0.05;
+    if (type === 'BIG') {
+      const lead = [[72,0,.5],[76,.5,.5],[79,1,.5],[84,1.5,1],[79,2.5,.5],[84,3,.5],[86,3.5,.5],[88,4,.5],[91,4.5,2.5]];
+      const harm = [[64,0,.5],[67,.5,.5],[72,1,.5],[76,1.5,1],[72,2.5,.5],[76,3,.5],[77,3.5,.5],[79,4,.5],[84,4.5,2.5]];
+      const bass = [[48,0,1.5],[43,1.5,1],[48,2.5,1],[41,3.5,1],[43,4.5,.5],[36,5,2]];
+      seq(lead, 168, 'square', 0.09, t, { lp: 5200 }); seq(harm, 168, 'square', 0.05, t, { lp: 3500, detune: 6 });
+      seq(bass, 168, 'triangle', 0.22, t);
+      [0, 1.5, 2.5, 4.5].forEach(bt => noise(t + bt * 60 / 168, 0.12, 0.12, 'highpass', 6000));
+    } else if (type === 'REG') {
+      const lead = [[69,0,.5],[72,.5,.5],[76,1,.5],[81,1.5,1.5],[79,3,.5],[81,3.5,1.5]];
+      const bass = [[45,0,1.5],[41,1.5,1.5],[43,3,.5],[45,3.5,1.5]];
+      seq(lead, 168, 'square', 0.08, t, { lp: 4500 }); seq(bass, 168, 'triangle', 0.2, t);
+    } else if (type === 'FREEZE') {
+      const c = ensure();
+      tone(180, 'sawtooth', t, 0.7, 0.12, { to: 2400, glide: 0.7, lp: 6000 });
+      const chord = [60, 64, 67, 72, 76, 79, 84];
+      chord.forEach((n, i) => { tone(midi(n), 'sawtooth', t + 0.7, 3.0, 0.035, { sustain: true, release: 1.2, detune: (i % 2 ? 7 : -7), lp: 4200 });
+        tone(midi(n), 'square', t + 0.7, 3.0, 0.02, { sustain: true, release: 1.2, detune: (i % 2 ? -11 : 11), lp: 3000 }); });
+      tone(midi(36), 'triangle', t + 0.7, 3.0, 0.3, { sustain: true, release: 1.2 });
+      for (let i = 0; i < 24; i++) tone(midi(84 + [0, 4, 7, 12, 16, 19][i % 6]), 'triangle', t + 0.75 + i * 0.09, 0.12, 0.06);
+      noise(t + 0.7, 1.6, 0.18, 'highpass', 7000, 0.5, null, 0.01);
+      void c;
+    }
+  }
+  function bonusEnd() { if (!ok()) return; const t = ensure().currentTime;
+    seq([[84,0,.5],[79,.5,.5],[76,1,.5],[72,1.5,1.5]], 180, 'square', 0.07, t, { lp: 4000 }); }
+  // フリーズ：地鳴り＋鼓動
+  function freezeRumble(sec) {
+    if (!ok()) return; const c = ensure(); const t = c.currentTime;
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(32, t); o.frequency.linearRampToValueAtTime(44, t + sec);
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 140;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + sec * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + sec + 0.05);
+    for (let b = 0.4; b < sec - 0.2; b += 0.75) { tone(70, 'sine', t + b, 0.12, 0.6, { to: 38 }); tone(62, 'sine', t + b + 0.2, 0.12, 0.45, { to: 36 }); }
+  }
+  // ボーナス中BGM（オリジナルの簡易ループ）
+  function bgmStart(type) {
+    bgmStop(); if (!st.bgm || st.quiet) return;
+    const c = ensure(); const bpm = type === 'BIG' ? 150 : 132; const bar = 4 * 60 / bpm;
+    const prog = type === 'BIG' ? [[48, [60, 64, 67]], [45, [57, 60, 64]], [41, [57, 60, 65]], [43, [59, 62, 67]]]
+                                : [[45, [57, 60, 64]], [41, [57, 60, 65]], [43, [59, 62, 67]], [40, [56, 59, 64]]];
+    let next = c.currentTime + 0.1, idx = 0;
+    const schedule = () => {
+      while (next < c.currentTime + 0.6) {
+        const [root, ch] = prog[idx % 4]; const b = 60 / bpm;
+        for (let i = 0; i < 8; i++) tone(midi(root + (i % 2 ? 12 : 0)), 'triangle', next + i * b / 2, b / 2 * 0.9, 0.12, { sustain: true, release: 0.03 });
+        for (let i = 0; i < 16; i++) tone(midi(ch[i % 3] + 12 + (i >= 8 ? 0 : 0)), 'square', next + i * b / 4, b / 4 * 0.7, 0.025, { sustain: true, release: 0.02, lp: 3000 });
+        noise(next, 0.05, 0.05, 'highpass', 8000); noise(next + 2 * b, 0.05, 0.05, 'highpass', 8000);
+        next += bar; idx++;
+      }
+    };
+    schedule(); bgmTimer = setInterval(schedule, 200);
+  }
+  function bgmStop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+  function setVol(v) { st.vol = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
+  return { st, ensure, gako, lever, stop, bet, tick, replay, cherry, glitch, humStart, humStop, fanfare, bonusEnd, freezeRumble, bgmStart, bgmStop, setVol };
+})();
+
+/* ==================================================================
+   VIEW helpers — 7セグLED・リール
+   ================================================================== */
+const SEG_MAP = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '', 'b': 'cdefg', 'r': 'eg', 'E': 'adefg', 'P': 'abefg' };
+function hseg(x, y, l, t) { return `${x},${y + t / 2} ${x + t / 2},${y} ${x + l - t / 2},${y} ${x + l},${y + t / 2} ${x + l - t / 2},${y + t} ${x + t / 2},${y + t}`; }
+function vseg(x, y, l, t) { return `${x + t / 2},${y} ${x + t},${y + t / 2} ${x + t},${y + l - t / 2} ${x + t / 2},${y + l} ${x},${y + l - t / 2} ${x},${y + t / 2}`; }
+const SEG_GEOM = { a: hseg(7, 0, 46, 9), g: hseg(7, 45.5, 46, 9), d: hseg(7, 91, 46, 9), f: vseg(1, 5, 45, 9), b: vseg(50, 5, 45, 9), e: vseg(1, 50, 45, 9), c: vseg(50, 50, 45, 9) };
+function makeSeg(host, digits, { h = 30, on = '#ff5a1f', off = '#2a0f08' } = {}) {
+  const w = digits * 66 + 6;
+  let s = `<svg class="seg" viewBox="0 0 ${w} 100" height="${h}" width="${h * w / 100}"><g transform="skewX(-7) translate(8,0)">`;
+  for (let i = 0; i < digits; i++) { s += `<g transform="translate(${i * 66},0)">`; for (const k of 'abcdefg') s += `<polygon data-s="${k}" points="${SEG_GEOM[k]}"/>`; s += '</g>'; }
+  s += '</g></svg>';
+  host.innerHTML = s;
+  const groups = [...host.querySelectorAll('svg > g > g')];
+  let last = null;
+  return {
+    set(v) {
+      const str = String(v).padStart(digits, ' ').slice(-digits);
+      if (str === last) return; last = str;
+      groups.forEach((g, i) => { const lit = SEG_MAP[str[i]] ?? ''; for (const p of g.children) { const k = p.dataset.s; const o = lit.includes(k); p.setAttribute('fill', o ? on : off); p.style.filter = o ? `drop-shadow(0 0 3px ${on})` : ''; } });
+    },
+  };
+}
+
+class Reel {
+  constructor(i, el) {
+    this.i = i; this.el = el; this.strip = el.querySelector('.strip');
+    this.x = Math.floor(Math.random() * N); this.state = 'stop'; this.tx = 0; this.dist = 0; this.bounce = 0; this.bt = 0; this.dir = 1; this.cb = null; this.speed = 0;
+    let h = '';
+    for (let k = 0; k < 2; k++) for (const s of STRIPS[i]) h += `<div class="cell"><svg viewBox="0 0 100 70"><use href="#sym-${s}"/></svg></div>`;
+    this.strip.innerHTML = h;
+  }
+  pressIndex() { return mod(Math.floor(this.x + 1 + 1e-9)); }
+  spin(speed = 28) { this.state = 'spin'; this.speed = speed; this.el.classList.add('blur'); }
+  reverse(speed) { this.state = 'rev'; this.speed = speed; this.el.classList.remove('blur'); }
+  stopAt(pos, instant, cb) {
+    this.tx = mod(pos - 1); this.cb = cb;
+    if (instant) { this.x = this.tx; this.finish(false); return; }
+    this.dist = ((this.x - this.tx) % N + N) % N; if (this.dist > 6) this.dist = 0; // 念のため
+    this.state = 'stopping';
+  }
+  finish(anim = true) {
+    this.state = 'stop'; this.x = this.tx; this.el.classList.remove('blur');
+    if (anim) { this.bounce = 0.16; this.bt = 0; }
+    const cb = this.cb; this.cb = null; cb && cb();
+  }
+  update(dt) {
+    if (this.state === 'spin') this.x -= this.speed * dt;
+    else if (this.state === 'rev') this.x += this.speed * dt;
+    else if (this.state === 'stopping') {
+      const step = Math.max(this.speed, 20) * dt;
+      if (step >= this.dist) { this.finish(true); AudioSys.stop(); }
+      else { this.x -= step; this.dist -= step; }
+    }
+    if (this.bounce > 0) { this.bt += dt; this.bounce = Math.max(0, 0.16 * Math.cos(this.bt * 26) * Math.exp(-this.bt * 22)); if (this.bt > 0.25) this.bounce = 0; }
+    this.x = ((this.x % N) + N) % N;
+  }
+  render(H) {
+    const x = (((this.x + this.bounce * -1) % N) + N) % N;
+    this.strip.style.transform = `translate3d(0,${(-x * H).toFixed(2)}px,0)`;
+  }
+}
+
+/* ==================================================================
+   GAME
+   ================================================================== */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const rnd = Math.random;
+const reels = $$('.reel').map((el, i) => new Reel(i, el));
+const S = {
+  setting: 1 + Math.floor(rnd() * 6),
+  credit: 0, tray: 0, invest: 0, totalIn: 0, totalOut: 0,
+  bet: 0, replay: false, phase: 'idle',
+  bonusInternal: null, lampOn: false,
+  bonusGame: null, game: null, lastPay: 0,
+  data: null,
+  opt: { speed: false },
+  auto: 0, autoStop: true, force: null, reveal: false, fast: false, replayHold: false,
+};
+function resetData() {
+  S.data = { cur: 0, total: 0, big: 0, reg: 0, maxHama: 0, history: [], slump: [0], small: { grape: 0, cherry: 0, replay: 0, pierrot: 0, bell: 0 } };
+  S.invest = 0; S.totalIn = 0; S.totalOut = 0; S.credit = 0; S.tray = 0;
+}
+resetData();
+
+const LED = {
+  credit: makeSeg($('#ledCredit'), 2, { h: 34 }),
+  mid: makeSeg($('#ledMid'), 3, { h: 34, on: '#ffd21a', off: '#2a2008' }),
+  pay: makeSeg($('#ledPay'), 3, { h: 34 }),
+  dBig: makeSeg($('#dBig'), 3, { h: 30, on: '#ff3b4e', off: '#2a0a0e' }),
+  dReg: makeSeg($('#dReg'), 3, { h: 30, on: '#3b8bff', off: '#0a1430' }),
+  dCur: makeSeg($('#dCur'), 4, { h: 30, on: '#ffb000', off: '#2a1e05' }),
+  dTot: makeSeg($('#dTot'), 5, { h: 30, on: '#ffb000', off: '#2a1e05' }),
+  dSum: makeSeg($('#dSum'), 4, { h: 26, on: '#ffffff', off: '#1e1e1e' }),
+  dBigP: makeSeg($('#dBigP'), 4, { h: 26, on: '#ff3b4e', off: '#2a0a0e' }),
+  dRegP: makeSeg($('#dRegP'), 4, { h: 26, on: '#3b8bff', off: '#0a1430' }),
+  dMax: makeSeg($('#dMax'), 4, { h: 26, on: '#ffb000', off: '#2a1e05' }),
+};
+const gogo = $('#gogo');
+const stopBtns = $$('.stopbtn');
+const lineEls = $$('#lines line');
+
+// --------- utility ---------
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800); }
+function msg(t) { $('#msg').textContent = t || ''; }
+function after(ms, fn) { if (S.fast) fn(); else setTimeout(fn, ms); }
+const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+const idxOf = (r, ch) => STRIPS[r].map((x, i) => (x === ch ? i : -1)).filter((i) => i >= 0);
+
+// --------- メダル ---------
+function takeCoins(n) {
+  if (S.credit < n) {
+    const t = Math.min(S.tray, 50 - S.credit); S.tray -= t; S.credit += t;
+    if (S.credit < n) { S.invest += 50; const room = 50 - S.credit; S.credit += room; S.tray += 50 - room; }
+  }
+  S.credit -= n;
+}
+function addCoins(n) { const room = 50 - S.credit; const c = Math.min(room, n); S.credit += c; S.tray += n - c; S.totalOut += n; }
+
+// --------- BET / LEVER ---------
+function maxBet() {
+  if (S.phase !== 'idle' || S.bet >= 3) return false;
+  const need = 3 - S.bet; takeCoins(need); S.totalIn += need; S.bet = 3;
+  if (!S.fast) { AudioSys.bet(); $('#btnBet').classList.add('press'); setTimeout(() => $('#btnBet').classList.remove('press'), 90); }
+  clearLines(); S.lastPay = 0;
+  ui();
+  return true;
+}
+
+function lever() {
+  if (S.phase !== 'idle') return;
+  if (S.bet < 3) { if (!S.fast) toast('MAX BET してください'); return; }
+  S.replayHold = false;
+  clearLines(); S.lastPay = 0;
+  const inBonus = !!S.bonusGame;
+  if (!inBonus) { S.data.cur++; S.data.total++; S.data.maxHama = Math.max(S.data.maxHama, S.data.cur); }
+  if (!S.fast) { AudioSys.lever(); const lv = $('#lever'); lv.classList.add('pull'); setTimeout(() => lv.classList.remove('pull'), 160); }
+
+  const g = { stops: [-1, -1, -1], count: 0, ready: false, released: false, third: -1, notify: null, newBonus: null, freeze: false, mode: 'hz', flag: null };
+  S.game = g;
+  // ---- 抽選 ----
+  let flag;
+  if (inBonus) flag = { small: 'grape', bonus: null };
+  else if (S.force && !S.bonusInternal) {
+    flag = { small: null, bonus: S.force === 'REG' ? 'REG' : 'BIG' };
+    if (S.force === 'freeze') g.freeze = true;
+    S.force = null; forceInfo();
+  } else flag = drawFlag(S.setting, !!S.bonusInternal);
+  g.flag = flag;
+  if (flag.bonus) {
+    S.bonusInternal = flag.bonus; g.newBonus = flag.bonus;
+    if (flag.bonus === 'BIG' && !flag.small && rnd() < 1 / 16) g.freeze = true;
+    const r = rnd();
+    const style = r < 0.03 ? 'rainbow' : r < 0.07 ? 'silent' : r < 0.11 ? 'glitch' : r < 0.15 ? 'delay' : 'normal';
+    g.notify = { timing: rnd() < 0.75 ? 'pre' : 'post', style };
+    if (style === 'delay' || style === 'glitch') g.notify.timing = 'post';
+  }
+  // ---- 制御モード ----
+  if (flag.small) {
+    g.mode = flag.small;
+    if (flag.small === 'cherry' && flag.bonus === 'BIG' && rnd() < 1 / 5) g.mode = 'cherryMid';
+  } else if (S.bonusInternal) {
+    // 成立Gは先告知時のみ、以降はランプ点灯後のみ入賞可能
+    const alignable = g.newBonus ? g.notify.timing === 'pre' : S.lampOn;
+    g.mode = alignable ? S.bonusInternal + (rnd() < 0.6 ? '1' : '0') : 'WAIT' + (rnd() < 0.5 ? '1' : '0');
+  } else g.mode = 'hz';
+
+  S.bet = 0; // ベットはこのゲームで消費
+  S.phase = 'spin';
+  if (g.freeze) { runFreeze(g); ui(); return; }
+
+  if (g.notify && g.notify.style === 'glitch' && !S.fast) {
+    // 違和感：一瞬リールバックライトが消灯
+    const rs = $('#reels'); rs.classList.add('dark'); AudioSys.glitch(); setTimeout(() => rs.classList.remove('dark'), 140);
+  }
+  if (g.notify && g.notify.timing === 'pre') after(40, () => lightLamp(g.notify.style));
+
+  if (!S.fast) AudioSys.humStart();
+  reels.forEach((r) => r.spin(28));
+  after(S.fast ? 0 : 260, () => { g.ready = true; ui(); });
+  ui();
+}
+
+function lightLamp(style) {
+  if (S.lampOn) return;
+  S.lampOn = true;
+  gogo.classList.remove('flicker');
+  gogo.classList.add('on');
+  if (style === 'rainbow') gogo.classList.add('rainbow');
+  if (style !== 'silent') AudioSys.gako();
+  if (!S.fast) { const rs = $('#reels'); rs.classList.add('flash'); setTimeout(() => rs.classList.remove('flash'), 90); }
+}
+function lampOff() { S.lampOn = false; gogo.classList.remove('on', 'rainbow'); }
+
+// --------- STOP ---------
+function pressStop(r, overrideP) {
+  const g = S.game;
+  if (S.phase !== 'spin' || !g || !g.ready || g.stops[r] >= 0) return;
+  const reel = reels[r];
+  const p = overrideP != null ? mod(overrideP) : reel.pressIndex();
+  const d = decideStop(g.mode, g.stops, r, p);
+  g.stops[r] = d.pos; g.count++;
+  if (g.count === 3) g.third = r;
+  if (!S.fast) { stopBtns[r].classList.add('press'); }
+  reel.stopAt(d.pos, S.fast, () => onReelStopped());
+  ui();
+}
+function releaseStop(r) {
+  stopBtns[r].classList.remove('press');
+  const g = S.game;
+  if (g && g.third === r && !g.released) { g.released = true; firePost(g); }
+}
+function firePost(g) {
+  if (!g.notify || g.notify.timing !== 'post' || S.lampOn) return;
+  if (g.notify.style === 'delay' && !S.fast) setTimeout(() => lightLamp('normal'), 1100);
+  else lightLamp(g.notify.style === 'glitch' ? 'normal' : g.notify.style);
+}
+function onReelStopped() {
+  const g = S.game;
+  if (!g || g.count < 3) return;
+  if (reels.some((r) => r.state !== 'stop')) return;
+  AudioSys.humStop();
+  settle(g);
+}
+
+// --------- 入賞判定・払い出し ---------
+function settle(g) {
+  if (S.phase !== 'spin') return;
+  S.phase = 'pay';
+  const ws = evalWins(g.stops);
+  const types = new Set(ws.map((w) => w.type));
+  let pay = 0;
+  if (S.bonusGame) {
+    if (types.has('grape')) {
+      const bg = S.bonusGame;
+      const bundle = S.opt.speed ? Math.min(bg.type === 'BIG' ? 5 : 4, bg.max - bg.units) : 1;
+      pay = bundle * BONUS_GRAPE_PAY - (bundle - 1) * 3; bg.units += bundle; bg.paid += pay;
+    }
+  } else {
+    for (const t of types) {
+      if (PAY[t]) pay += PAY[t];
+      if (S.data.small[t] !== undefined) S.data.small[t]++;
+    }
+    if (types.has('replay')) { S.replay = true; if (!S.fast) AudioSys.replay(); }
+    if (types.has('cherry') && !S.fast) AudioSys.cherry();
+  }
+  ws.forEach((w) => showLine(w.line));
+  const bonusHit = types.has('BIG') ? 'BIG' : types.has('REG') ? 'REG' : null;
+  if (pay > 0) payout(pay, () => finishGame(g, bonusHit));
+  else finishGame(g, bonusHit);
+  if (!g.released && g.notify && g.notify.timing === 'post') {
+    // 第3停止ボタンが離されないままの場合の保険
+    if (S.fast) { g.released = true; firePost(g); } else setTimeout(() => { if (!g.released) { g.released = true; firePost(g); } }, 1500);
+  }
+}
+function payout(n, done) {
+  if (S.fast) { addCoins(n); S.lastPay = n; ui(); done(); return; }
+  let i = 0;
+  const iv = setInterval(() => {
+    i++; addCoins(1); S.lastPay = i; AudioSys.tick(); ui();
+    if (i >= n) { clearInterval(iv); setTimeout(done, 120); }
+  }, n >= 15 ? 38 : 55);
+}
+function finishGame(g, bonusHit) {
+  if (S.bonusGame) {
+    const bg = S.bonusGame; bg.games++;
+    if (bg.units >= bg.max) { endBonus(); }
+  }
+  if (bonusHit) startBonus(bonusHit);
+  if (S.replay) { S.replay = false; S.bet = 3; S.replayHold = true; }
+  S.data.slump.push(S.totalOut - S.totalIn);
+  const wait = bonusHit && !S.fast ? 3400 : 0;
+  const fin = () => { S.phase = 'idle'; ui(); };
+  if (wait) { S.phase = 'fanfare'; setTimeout(fin, wait); } else fin();
+  ui(true);
+}
+
+function startBonus(type) {
+  S.bonusInternal = null;
+  if (S.fast) lampOff(); else setTimeout(lampOff, 3300); // 揃った瞬間〜ファンファーレ中はランプ点灯のまま
+  S.data[type === 'BIG' ? 'big' : 'reg']++;
+  S.data.history.unshift({ type, g: S.data.cur });
+  if (S.data.history.length > 10) S.data.history.pop();
+  S.data.cur = 0;
+  S.bonusGame = { type, units: 0, max: type === 'BIG' ? 20 : 8, paid: 0, games: 0 };
+  $('#cabinet').classList.add('in-' + type);
+  msg(type === 'BIG' ? '★ BIG BONUS ★' : '◆ REGULAR BONUS ◆');
+  if (!S.fast) { AudioSys.fanfare(type); setTimeout(() => S.bonusGame && AudioSys.bgmStart(type), 3300); }
+}
+function endBonus() {
+  const bg = S.bonusGame; S.bonusGame = null;
+  $('#cabinet').classList.remove('in-BIG', 'in-REG');
+  AudioSys.bgmStop();
+  if (!S.fast) { AudioSys.bonusEnd(); toast(`${bg.type} 終了 — ${bg.paid}枚払い出し`); }
+  msg('');
+}
+
+// --------- 告知フリーズ ---------
+function runFreeze(g) {
+  S.phase = 'freeze';
+  const pos7 = [1, 2, 2]; // 中段 7-7-7
+  const finish = () => {
+    document.body.classList.remove('freeze');
+    lightLamp('rainbow');
+    g.stops = pos7.slice(); g.count = 3; g.ready = true; g.released = true;
+    reels.forEach((r, i) => { r.state = 'stop'; r.el.classList.remove('blur'); r.tx = mod(pos7[i] - 1); r.x = r.tx; r.bounce = 0.16; r.bt = 0; });
+    S.phase = 'spin';
+    settle(g);
+  };
+  if (S.fast) { finish(); return; }
+  msg('…………');
+  document.body.classList.add('freeze');
+  AudioSys.humStop(); AudioSys.freezeRumble(4.2);
+  reels.forEach((r, i) => setTimeout(() => r.reverse(1.6 + i * 0.35), i * 220));
+  setTimeout(() => reels.forEach((r) => r.reverse(0.6)), 2600);
+  setTimeout(() => {
+    document.body.classList.add('rainbowflash');
+    AudioSys.gako(); AudioSys.fanfare('FREEZE');
+    finish();
+    setTimeout(() => document.body.classList.remove('rainbowflash'), 1400);
+  }, 4300);
+}
+
+// --------- ライン表示 ---------
+function showLine(i) { if (S.fast && S.auto >= 100) return; const l = lineEls[i]; l.classList.remove('on'); void l.getBBox; l.getBoundingClientRect(); l.classList.add('on'); }
+function clearLines() { lineEls.forEach((l) => l.classList.remove('on')); }
+
+/* ==================================================================
+   UI rendering
+   ================================================================== */
+let uiQueued = false, lastSlumpDraw = 0;
+function ui(force) {
+  if (S.auto >= 100 && !force) { uiQueued = true; return; }
+  renderUI();
+}
+function den(n, d) { return d ? Math.round(n / d) : 0; }
+function renderUI() {
+  uiQueued = false;
+  LED.credit.set(S.credit);
+  const bg = S.bonusGame;
+  $('#ledMidLabel').textContent = bg ? (bg.type === 'BIG' ? 'BIG' : 'REG') : 'GAME';
+  LED.mid.set(bg ? bg.paid : Math.min(S.data.cur, 999));
+  if (bg) msg(`${bg.type === 'BIG' ? '★ BIG BONUS ★' : '◆ REG BONUS ◆'}  残り ${bg.max - bg.units}G相当`);
+  else if (S.replayHold && S.phase === 'idle') msg('REPLAY');
+  else if (S.phase === 'idle' && !S.lastPay && S.data.total === 0) msg('MAX BET → LEVER');
+  else if (S.phase !== 'freeze') msg(S.lastPay ? `PAYOUT ${S.lastPay}` : '');
+  LED.pay.set(S.lastPay || 0);
+  for (let i = 1; i <= 3; i++) $('#bl' + i).classList.toggle('on', S.bet >= i || S.phase === 'spin');
+  $('#lReplay').classList.toggle('on', !!S.replayHold && S.phase === 'idle');
+  $('#lStart').classList.toggle('on', S.phase === 'idle' && S.bet >= 3);
+  $('#lInsert').classList.toggle('on', S.phase === 'idle' && S.bet < 3);
+  $('#lWait').classList.toggle('on', S.phase === 'fanfare' || S.phase === 'freeze');
+  $('#btnBet').classList.toggle('off', !(S.phase === 'idle' && S.bet < 3));
+  const g = S.game;
+  stopBtns.forEach((b, i) => b.classList.toggle('ready', S.phase === 'spin' && g && g.ready && g.stops[i] < 0));
+  // データカウンター
+  const d = S.data;
+  LED.dBig.set(d.big); LED.dReg.set(d.reg); LED.dCur.set(d.cur); LED.dTot.set(d.total);
+  LED.dSum.set(den(d.total, d.big + d.reg) || '----'); LED.dBigP.set(den(d.total, d.big) || '----'); LED.dRegP.set(den(d.total, d.reg) || '----');
+  LED.dMax.set(d.maxHama);
+  renderHistory();
+  const now = performance.now();
+  if (now - lastSlumpDraw > 120) { drawSlump(); lastSlumpDraw = now; }
+  // 小役
+  const sm = d.small, tg = d.total;
+  const row = (name, n) => `<span>${name}</span><span>${n}</span><span>${n ? '1/' + (tg / n).toFixed(2) : '—'}</span>`;
+  $('#smallKv').innerHTML = row('ぶどう', sm.grape) + row('チェリー', sm.cherry) + row('リプレイ', sm.replay) + row('ピエロ', sm.pierrot) + row('ベル', sm.bell)
+    + `<span>BIG / REG</span><span>${d.big}/${d.reg}</span><span>${d.reg ? (d.big / d.reg).toFixed(2) : '—'}</span>`;
+  // トレイ
+  const diff = S.totalOut - S.totalIn;
+  $('#tTray').textContent = S.tray; $('#tInv').textContent = S.invest;
+  const td = $('#tDiff'); td.textContent = (diff > 0 ? '+' : '') + diff; td.className = diff >= 0 ? 'pos' : 'neg';
+  renderReveal();
+}
+function renderHistory() {
+  const h = S.data.history;
+  let bars = '', nums = '';
+  for (let i = 0; i < 10; i++) {
+    const e = h[i];
+    if (e) { const pct = Math.max(3, Math.min(100, (e.g / 800) * 100)); bars += `<div class="hbar ${e.type[0]}"><em>${e.type}</em><i style="height:${pct}%"></i></div>`; nums += `<span>${e.g}</span>`; }
+    else { bars += '<div class="hbar"></div>'; nums += '<span>&nbsp;</span>'; }
+  }
+  const hb = $('#histBars'); if (hb._last !== bars) { hb.innerHTML = bars; hb._last = bars; $('#histNums').innerHTML = nums; }
+}
+function drawSlump() {
+  const cv = $('#slump'); const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const data = S.data.slump; const n = data.length;
+  let mx = 500; for (const v of data) mx = Math.max(mx, Math.abs(v));
+  mx = Math.ceil(mx / 500) * 500;
+  const xs = Math.max(n - 1, 1000);
+  const padL = 30, padR = 4, padT = 4, padB = 12;
+  const X = (i) => padL + (w - padL - padR) * i / xs, Y = (v) => padT + (h - padT - padB) * (1 - (v + mx) / (2 * mx));
+  c.font = '9px sans-serif'; c.fillStyle = '#777'; c.strokeStyle = '#1f1f1f'; c.lineWidth = 1;
+  for (const v of [mx, mx / 2, 0, -mx / 2, -mx]) { c.beginPath(); c.moveTo(padL, Y(v) + .5); c.lineTo(w - padR, Y(v) + .5); c.stroke(); c.textAlign = 'right'; c.fillText(v > 0 ? '+' + v : v, padL - 3, Y(v) + 3); }
+  c.strokeStyle = '#888'; c.beginPath(); c.moveTo(padL, Y(0) + .5); c.lineTo(w - padR, Y(0) + .5); c.stroke();
+  c.textAlign = 'left'; c.fillStyle = '#666'; c.fillText(`${n - 1}G`, padL + 2, h - 2);
+  const step = Math.max(1, Math.floor(n / ((w - padL) * 2)));
+  // 塗り
+  c.beginPath(); c.moveTo(X(0), Y(0));
+  for (let i = 0; i < n; i += step) c.lineTo(X(i), Y(data[i]));
+  c.lineTo(X(n - 1), Y(data[n - 1])); c.lineTo(X(n - 1), Y(0)); c.closePath();
+  const grd = c.createLinearGradient(0, Y(mx), 0, Y(-mx)); grd.addColorStop(0, 'rgba(255,80,100,.35)'); grd.addColorStop(.5, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(60,140,255,.35)');
+  c.fillStyle = grd; c.fill();
+  c.beginPath();
+  for (let i = 0; i < n; i += step) { const x = X(i), y = Y(data[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.lineTo(X(n - 1), Y(data[n - 1]));
+  c.strokeStyle = '#ffd25a'; c.lineWidth = 1.6; c.shadowColor = '#ffb000'; c.shadowBlur = 4; c.stroke(); c.shadowBlur = 0;
+}
+function renderReveal() {
+  $('#setLabel').textContent = S.reveal ? `設定 ${S.setting}` : '設定 ?';
+  $$('#setBtns .btn').forEach((b) => b.classList.toggle('on', S.reveal && +b.dataset.s === S.setting));
+  $$('#refTable tr[data-s]').forEach((tr) => tr.classList.toggle('cur', S.reveal && +tr.dataset.s === S.setting));
+  const box = $('#revealBox'); box.hidden = !S.reveal;
+  if (S.reveal) {
+    const rate = S.totalIn ? (S.totalOut / S.totalIn * 100).toFixed(1) + '%' : '—';
+    box.innerHTML = `現在の設定 <b>${S.setting}</b><br><span class="small">実戦機械割 ${rate} / 理論 ${(theoreticalRate(S.setting) * 100).toFixed(1)}%</span>`;
+  }
+}
+function buildRefTable() {
+  let h = '<tr><th>設定</th><th>BIG</th><th>REG</th><th>合算</th><th>ぶどう</th><th>機械割</th></tr>';
+  for (let s = 1; s <= 6; s++) {
+    const b = SETTINGS.big[s - 1], r = SETTINGS.reg[s - 1];
+    h += `<tr data-s="${s}"><td>${s}</td><td>${b.toFixed(1)}</td><td>${r.toFixed(1)}</td><td>${(1 / (1 / b + 1 / r)).toFixed(1)}</td><td>${SETTINGS.grape[s - 1].toFixed(2)}</td><td>${(theoreticalRate(s) * 100).toFixed(1)}%</td></tr>`;
+  }
+  $('#refTable').innerHTML = h;
+}
+
+/* ==================================================================
+   AUTO PLAY
+   ================================================================== */
+let autoTimer = 0;
+function autoAim(r) {
+  if (S.bonusGame) return Math.floor(rnd() * N);
+  if (S.lampOn && S.bonusInternal) {
+    const sym = r < 2 ? '7' : (S.bonusInternal === 'BIG' ? '7' : 'B');
+    return pick(idxOf(r, sym)) + 1 + Math.floor(rnd() * 3);
+  }
+  if (r === 0) return pick(idxOf(0, 'B')) + 1 + Math.floor(rnd() * 2); // 左BAR狙い（上段〜枠上）
+  return Math.floor(rnd() * N);
+}
+function autoShouldStop() {
+  return S.autoStop && S.lampOn && !S.bonusGame;
+}
+function setAuto(a) {
+  S.auto = a; S.fast = a >= 10;
+  AudioSys.st.quiet = a >= 100;
+  if (a >= 100) AudioSys.bgmStop();
+  $$('.btn.auto').forEach((b) => b.classList.toggle('on', +b.dataset.a === a));
+  clearTimeout(autoTimer);
+  if (a) autoLoop();
+  else renderUI();
+}
+function autoStep() {
+  if (S.phase === 'idle') {
+    if (autoShouldStop()) { setAuto(0); toast('GOGO!ランプ点灯 — オート停止'); return false; }
+    if (S.bet < 3) maxBet();
+    lever();
+    return true;
+  }
+  if (S.phase === 'spin' && S.game && S.game.ready) {
+    const g = S.game;
+    const r = [0, 1, 2].find((i) => g.stops[i] < 0);
+    if (r !== undefined) { pressStop(r, autoAim(r)); setTimeout(() => releaseStop(r), S.fast ? 0 : 90); if (S.fast) releaseStop(r); }
+    return true;
+  }
+  return false;
+}
+function autoLoop() {
+  if (!S.auto) return;
+  if (S.auto >= 100) {
+    const t0 = performance.now();
+    while (S.auto >= 100 && performance.now() - t0 < 14) { if (!autoStep()) break; }
+    renderUI();
+    autoTimer = setTimeout(autoLoop, 0);
+    return;
+  }
+  autoStep();
+  const delay = S.auto >= 10 ? (S.phase === 'idle' ? 40 : 15) : (S.phase === 'idle' ? 420 : 300);
+  autoTimer = setTimeout(autoLoop, delay);
+}
+
+/* ==================================================================
+   INPUT
+   ================================================================== */
+function unlockAudio() { AudioSys.ensure(); }
+function spaceAction() { unlockAudio(); if (S.phase !== 'idle') return; if (S.bet < 3) maxBet(); lever(); }
+$('#btnBet').addEventListener('click', () => { unlockAudio(); maxBet(); });
+$('#lever').addEventListener('pointerdown', () => { unlockAudio(); lever(); });
+stopBtns.forEach((b, i) => {
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); unlockAudio(); pressStop(i); });
+  b.addEventListener('pointerup', () => releaseStop(i));
+  b.addEventListener('pointerleave', () => { if (b.classList.contains('press')) releaseStop(i); });
+});
+const KEYMAP = { KeyA: 0, ArrowLeft: 0, KeyS: 1, ArrowDown: 1, KeyD: 2, ArrowRight: 2 };
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) spaceAction(); return; }
+  if (e.code === 'KeyB') { unlockAudio(); maxBet(); return; }
+  if (e.code in KEYMAP) { e.preventDefault(); if (!e.repeat) { unlockAudio(); pressStop(KEYMAP[e.code]); } }
+});
+window.addEventListener('keyup', (e) => { if (e.code in KEYMAP) releaseStop(KEYMAP[e.code]); });
+
+// パネル
+for (let s = 1; s <= 6; s++) {
+  const b = document.createElement('button'); b.className = 'btn set'; b.dataset.s = s; b.textContent = s;
+  b.onclick = () => { S.setting = s; toast(`設定を ${s} に変更しました`); renderUI(); };
+  $('#setBtns').appendChild(b);
+}
+$('#btnRandomNew').onclick = () => { if (S.phase !== 'idle') return toast('ゲーム中は変更できません'); fullReset(); S.setting = 1 + Math.floor(rnd() * 6); S.reveal = false; toast('新台に着席しました（設定は？）'); renderUI(); };
+$('#btnReset').onclick = () => { if (S.phase !== 'idle') return toast('ゲーム中はリセットできません'); fullReset(); toast('データをリセットしました'); renderUI(); };
+function fullReset() { resetData(); S.bonusInternal = null; lampOff(); if (S.bonusGame) endBonus(); S.bet = 0; S.replay = false; S.replayHold = false; S.lastPay = 0; clearLines(); }
+$('#btnPeek').onclick = () => { S.reveal = !S.reveal; renderUI(); };
+$('#vol').oninput = (e) => { unlockAudio(); AudioSys.setVol(e.target.value / 100); };
+function bindTog(id, get, set) { const el = $(id); el.classList.toggle('on', get()); el.onclick = () => { set(!get()); el.classList.toggle('on', get()); }; }
+bindTog('#togGako', () => AudioSys.st.gako, (v) => { AudioSys.st.gako = v; toast(v ? 'ガコッ音 ON' : '無音告知モード'); });
+bindTog('#togBgm', () => AudioSys.st.bgm, (v) => { AudioSys.st.bgm = v; if (!v) AudioSys.bgmStop(); else if (S.bonusGame) AudioSys.bgmStart(S.bonusGame.type); });
+bindTog('#togSpeed', () => S.opt.speed, (v) => { S.opt.speed = v; });
+bindTog('#togAutoStop', () => S.autoStop, (v) => { S.autoStop = v; });
+$('#btnGakoTest').onclick = () => { AudioSys.ensure(); AudioSys.gako(true); gogo.classList.add('on'); setTimeout(() => { if (!S.lampOn) gogo.classList.remove('on'); }, 600); };
+$('#btnFanTest').onclick = () => { AudioSys.ensure(); const q = AudioSys.st.quiet; AudioSys.st.quiet = false; AudioSys.fanfare('BIG'); AudioSys.st.quiet = q; };
+function forceInfo() { $('#forceInfo').textContent = S.force ? `次ゲーム: ${S.force === 'freeze' ? 'フリーズ(単独BIG)' : S.force + ' 成立'}` : '—'; }
+const setForce = (f) => { if (S.bonusInternal || S.bonusGame) return toast('ボーナス成立中/消化中は使えません'); S.force = f; forceInfo(); };
+$('#btnForceFreeze').onclick = () => setForce('freeze');
+$('#btnForceBig').onclick = () => setForce('BIG');
+$('#btnForceReg').onclick = () => setForce('REG');
+$$('.btn.auto').forEach((b) => (b.onclick = () => { unlockAudio(); setAuto(+b.dataset.a); }));
+
+/* ==================================================================
+   MAIN LOOP
+   ================================================================== */
+let cellH = 64, lastT = performance.now();
+function measure() { const c = document.querySelector('.cell'); cellH = c ? c.getBoundingClientRect().height : 64; }
+window.addEventListener('resize', () => { measure(); drawSlump(); });
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  for (const r of reels) { r.update(dt); r.render(cellH); }
+  if (uiQueued) renderUI();
+  requestAnimationFrame(frame);
+}
+buildRefTable(); measure(); renderUI(); msg('MAX BET → LEVER');
+requestAnimationFrame(frame);
+// 制御テーブルの事前計算（アイドル時に少しずつ）
+(function warm() {
+  const modes = Object.keys(MODES); let i = 0;
+  const step = () => { if (i >= modes.length * 3) return; const m = modes[Math.floor(i / 3)], r = i % 3; i++; for (let p = 0; p < N; p += 2) decideStop(m, [-1, -1, -1], r, p); setTimeout(step, 20); };
+  setTimeout(step, 300);
+})();
+</script>
+</body>
+</html>
