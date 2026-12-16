@@ -312,6 +312,25 @@ table.ref tr.cur td{background:rgba(255,63,164,.18)}
 @media (prefers-reduced-motion:reduce){
   body::before,.marquee::before,.cabinet::before,.cabinet::after,.bulbs,.beacon.on::before{animation:none}
 }
+
+/* GOGO!ランプ v3：バックライト式の印刷パネル（点灯は瞬時・明滅なし） */
+.gogo{border-radius:20px;min-height:104px;animation:none;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 55%,#2a1a30,#0d0810 75%);
+  box-shadow:0 0 0 3px #0a070f,0 0 0 7px #77738c,0 0 0 9px #15121e,inset 0 8px 18px rgba(0,0,0,.9)}
+.gogo .print{filter:brightness(.34) saturate(.55);transition:none}
+.gogo.on{animation:ignite .16s steps(1) 1;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%),
+    radial-gradient(ellipse 75% 70% at 50% 50%,#ffffff 0%,#fff4fb 30%,#ffc2ea 58%,#ff5cc6 82%,#a0148e 100%);
+  box-shadow:0 0 0 3px #0a070f,0 0 0 7px #ffd0f2,0 0 0 9px #15121e,0 0 34px 10px rgba(255,80,200,.8),0 0 90px 30px rgba(255,60,190,.35),inset 0 0 22px rgba(255,255,255,.55)}
+.gogo.on .print{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,40,170,.9))}
+@keyframes ignite{0%{filter:brightness(2.2)}50%{filter:brightness(1.4)}100%{filter:none}}
+.gogo.on.rainbow{background:conic-gradient(from 0deg,#ff004c,#ff9a00,#ffe600,#2bff6a,#00c8ff,#7a3cff,#ff00d4,#ff004c);animation:rainbowSpin 1.1s linear infinite;
+  box-shadow:0 0 0 3px #0a070f,0 0 0 7px #fff,0 0 0 9px #15121e,0 0 34px 12px rgba(255,255,255,.65),0 0 90px 30px rgba(255,120,220,.55)}
+@media (max-width:680px){.gogo{min-height:90px}}
 </style>
 </head>
 <body>
@@ -489,9 +508,19 @@ table.ref tr.cur td{background:rgba(255,63,164,.18)}
       </div>
       <div class="lowpanel">
         <div class="gogo" id="gogo" title="GOGO!ランプ">
-          <svg viewBox="0 0 170 84">
-            <ellipse class="shine" cx="85" cy="20" rx="60" ry="10" fill="#fff"/>
-            <text class="txt" x="85" y="58" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="1">GOGO!</text>
+          <svg viewBox="0 0 170 100" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="gogoInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8ad6"/><stop offset=".45" stop-color="#ff1fa6"/><stop offset="1" stop-color="#a8007c"/></linearGradient>
+              <filter id="gogoBloom" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g class="print">
+              <g font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="46" font-style="italic" text-anchor="middle" letter-spacing="-1">
+                <text x="86" y="66" fill="none" stroke="#2a0640" stroke-width="13" stroke-linejoin="round">GOGO!</text>
+                <text x="86" y="66" fill="none" stroke="#fff" stroke-width="6.5" stroke-linejoin="round">GOGO!</text>
+                <text x="86" y="66" fill="url(#gogoInk)" stroke="#7a0a6a" stroke-width="1.2">GOGO!</text>
+              </g>
+              <path d="M30 74 H140" stroke="#fff" stroke-width="1.5" opacity=".0"/>
+            </g>
           </svg>
         </div>
         <div class="lowright">
@@ -799,38 +828,58 @@ const AudioSys = (() => {
   const ok = () => !st.quiet;
 
   // ====== ガコッ！ ======
+  // 電子的なキックではなく「筐体の中で何かが噛み合う」乾いたメカ音。
+  //  ガ … 硬いクリック（矩形波の一撃＋2.5kHz帯のノイズ）
+  //  コッ … 28ms 後に、短い低音の打撃＋樹脂/金属の箱鳴り（高Qの共振）
+  //  全体を短いフィードバックディレイ（筐体の箱鳴り）→ 軽い歪み → コンプで固める
+  function ring(t, freq, Q, gain, decay, dest) {
+    const c = ensure();
+    const len = Math.floor(c.sampleRate * 0.004);
+    const buf = c.createBuffer(1, len, c.sampleRate); const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = Q;
+    const g = c.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    src.connect(f); f.connect(g); g.connect(dest); src.start(t); src.stop(t + 0.01);
+  }
   function gako(force) {
     if (!force && (!st.gako || st.quiet)) return;
-    const c = ensure(); const t = c.currentTime + 0.005;
-    // バス: 軽いディストーション → コンプレッサーで音圧
+    const c = ensure(); const t = c.currentTime + 0.005; const t2 = t + 0.028;
     const bus = c.createGain(); bus.gain.value = 1.0;
-    const sh = c.createWaveShaper(); sh.curve = distCurve(6); sh.oversample = '4x';
+    // 筐体の箱鳴り（6.5ms の短いコム）
+    const dl = c.createDelay(0.05); dl.delayTime.value = 0.0065;
+    const fb = c.createGain(); fb.gain.value = 0.38;
+    const dlp = c.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2200;
+    bus.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl);
+    const sh = c.createWaveShaper(); sh.curve = distCurve(3.5); sh.oversample = '4x';
     const cp = c.createDynamicsCompressor();
-    cp.threshold.value = -24; cp.knee.value = 4; cp.ratio.value = 10; cp.attack.value = 0.0005; cp.release.value = 0.09;
-    const out = c.createGain(); out.gain.value = 1.15;
-    bus.connect(sh); sh.connect(cp); cp.connect(out); out.connect(master);
-    // 1) 低音の打撃（ドンッ）: 150Hz → 40Hz / 0.08s
-    for (const type of ['sine', 'triangle']) {
-      const o = c.createOscillator(); o.type = type;
-      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.08);
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(type === 'sine' ? 1.0 : 0.5, t + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.2);
-    }
-    // 2) 中音の金属感（ガコッ）: 矩形波＋ノコギリ波 300〜500Hz / 0.05s
-    [[440, 'square', 0.32], [330, 'sawtooth', 0.22], [497, 'square', 0.14]].forEach(([f, type, gn]) => {
-      const o = c.createOscillator(); o.type = type;
-      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.82, t + 0.05);
-      const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 900; bp.gain.value = 6;
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gn, t + 0.001);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      o.connect(bp); bp.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.07);
-    });
-    // 3) 破裂ノイズ（ザッ！）: バンドパス 1000〜2000Hz / 減衰 0.06s
-    noise(t, 0.06, 0.9, 'bandpass', 1500, 0.9, bus, 0.0005);
-    noise(t, 0.03, 0.35, 'bandpass', 2400, 1.2, bus, 0.0005);
+    cp.threshold.value = -22; cp.knee.value = 3; cp.ratio.value = 12; cp.attack.value = 0.0003; cp.release.value = 0.06;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
+    const out = c.createGain(); out.gain.value = 1.9;
+    bus.connect(sh); dlp.connect(sh); sh.connect(cp); cp.connect(hp); hp.connect(out); out.connect(master);
+
+    // --- ガ：硬いクリック ---
+    const o1 = c.createOscillator(); o1.type = 'square';
+    o1.frequency.setValueAtTime(420, t); o1.frequency.exponentialRampToValueAtTime(300, t + 0.025);
+    const lp1 = c.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 2400;
+    const g1 = c.createGain(); g1.gain.setValueAtTime(0.0001, t); g1.gain.exponentialRampToValueAtTime(0.65, t + 0.0008); g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    o1.connect(lp1); lp1.connect(g1); g1.connect(bus); o1.start(t); o1.stop(t + 0.04);
+    noise(t, 0.022, 1.4, 'bandpass', 2600, 0.9, bus, 0.0004);
+    ring(t, 1750, 9, 2.6, 0.03, bus);
+
+    // --- コッ：低い打撃（ピッチ変化は小さく、短く）---
+    const o2 = c.createOscillator(); o2.type = 'sine';
+    o2.frequency.setValueAtTime(150, t2); o2.frequency.exponentialRampToValueAtTime(78, t2 + 0.05);
+    const g2 = c.createGain(); g2.gain.setValueAtTime(0.0001, t2); g2.gain.exponentialRampToValueAtTime(1.0, t2 + 0.0015); g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.1);
+    o2.connect(g2); g2.connect(bus); o2.start(t2); o2.stop(t2 + 0.12);
+    // --- コッ：樹脂/金属の箱鳴り（中音域の共振）---
+    ring(t2, 410, 14, 5.5, 0.09, bus);
+    ring(t2, 1120, 11, 2.6, 0.05, bus);
+    const o3 = c.createOscillator(); o3.type = 'triangle';
+    o3.frequency.setValueAtTime(520, t2); o3.frequency.exponentialRampToValueAtTime(455, t2 + 0.04);
+    const g3 = c.createGain(); g3.gain.setValueAtTime(0.0001, t2); g3.gain.exponentialRampToValueAtTime(0.3, t2 + 0.001); g3.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.05);
+    o3.connect(g3); g3.connect(bus); o3.start(t2); o3.stop(t2 + 0.06);
+    noise(t2, 0.03, 0.55, 'bandpass', 1500, 1.1, bus, 0.0004);
   }
 
   function lever() { if (!ok()) return; const t = ensure().currentTime;
