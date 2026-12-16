@@ -23,8 +23,8 @@ body{min-height:100vh;
   transition: filter .6s;
 }
 button{font-family:inherit}
-.layout{display:grid;grid-template-columns:250px minmax(560px,640px) 270px;gap:18px;justify-content:center;padding:14px 12px 40px;align-items:start}
-@media (max-width:1220px){ .layout{grid-template-columns:minmax(0,640px);} .side{order:2} }
+.layout{display:grid;grid-template-columns:272px minmax(560px,640px) 284px;gap:18px;justify-content:center;padding:14px 12px 40px;align-items:start}
+@media (max-width:1290px){ .layout{grid-template-columns:minmax(0,640px);} .side{order:2} }
 header.top{display:flex;justify-content:center;align-items:baseline;gap:12px;padding:10px 0 0;color:var(--mute);font-size:12px;letter-spacing:.2em}
 header.top b{color:#fff;font-size:15px;letter-spacing:.3em}
 
@@ -199,6 +199,119 @@ body.freeze .reels .reel{filter:brightness(.38) saturate(.5);transition:filter 1
 body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe600,#2bff6a,#00c8ff,#ff00d4,#ff004c);opacity:.35;transition:opacity .2s;animation:rainbowSpin .8s linear infinite}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:rgba(20,10,30,.92);border:1px solid #ff7ad8;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
+
+/* ================= v2 スキン：夜のホール × クロム筐体 ================= */
+body{background:#05040a}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 10% 18%,rgba(255,63,164,.22) 0 5%,transparent 16%),
+    radial-gradient(circle at 90% 12%,rgba(60,150,255,.18) 0 5%,transparent 15%),
+    radial-gradient(circle at 18% 88%,rgba(255,196,60,.13) 0 4%,transparent 13%),
+    radial-gradient(circle at 84% 82%,rgba(170,80,255,.18) 0 6%,transparent 17%),
+    radial-gradient(circle at 50% 50%,rgba(255,63,164,.06) 0 20%,transparent 50%),
+    radial-gradient(ellipse 70% 40% at 50% 0%,rgba(130,60,255,.22),transparent 70%);
+  filter:blur(18px);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2%,-2%,0) scale(1.05)}}
+header.top{padding:20px 0 6px}
+header.top b{font-size:22px;letter-spacing:.28em;background:linear-gradient(180deg,#fff,#ffb6de 60%,#ff3fa4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,63,164,.45))}
+header.top span{color:#9b93b8}
+
+/* サイドパネル */
+.card{background:rgba(13,11,22,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.card h3{color:#fff;font-size:13px;letter-spacing:.08em;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.btn{background:#1a1727;border:1px solid #34304a;border-radius:8px;padding:7px 10px;color:#ddd8ef}
+.btn:hover{background:#231f35;border-color:#ff3fa4;color:#fff}
+.btn:focus-visible,.tog:focus-visible,.stopbtn:focus-visible,.maxbet:focus-visible{outline:2px solid #ffc83d;outline-offset:2px}
+.btn.on{background:#ff3fa4;border-color:#ff9bd0;color:#fff;box-shadow:0 0 14px rgba(255,63,164,.55)}
+.btn.warn{background:#2a1119;border-color:#6a2438;color:#ffb3c4}
+.tog{background:#1d1a2a;border-color:#3a3550}
+.tog.on{background:#ff3fa4;border-color:#ff9bd0;box-shadow:0 0 10px rgba(255,63,164,.5)}
+input[type=range]{accent-color:#ff3fa4}
+.reveal b{color:#ffc83d}
+.kv span:nth-child(3n){color:#ffc83d}
+table.ref tr.cur td{background:rgba(255,63,164,.18)}
+
+/* データランプ＋回転灯 */
+.datalamp{margin-top:26px;border:none;border-radius:14px 14px 8px 8px;
+  background:linear-gradient(180deg,#1b1b21,#09090c) padding-box,linear-gradient(180deg,#9a9aa8,#2a2a33 30%,#15151b 70%,#5a5a68) border-box;border:3px solid transparent;
+  box-shadow:0 14px 34px rgba(0,0,0,.7)}
+.beacon{position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:64px;height:26px;border-radius:32px 32px 4px 4px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 80%,#5a1408,#260704 70%);box-shadow:inset 0 3px 6px rgba(255,255,255,.12),0 0 0 2px #0a0a0c}
+.beacon::before{content:"";position:absolute;left:-20px;right:-20px;top:-30px;bottom:-30px;opacity:0;
+  background:conic-gradient(from 0deg,transparent 0 40deg,rgba(255,230,120,.95) 60deg,transparent 90deg 220deg,rgba(255,230,120,.95) 240deg,transparent 270deg)}
+.beacon::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:4px;background:#2a2a30;border-radius:2px}
+.beacon.on{background:radial-gradient(ellipse at 50% 80%,#ff7a1f,#d81e00 70%);box-shadow:inset 0 3px 6px rgba(255,255,255,.35),0 0 0 2px #0a0a0c,0 0 26px 8px rgba(255,90,20,.65)}
+.beacon.on::before{opacity:1;animation:spin .7s linear infinite}
+.beacon.on.BIG{background:radial-gradient(ellipse at 50% 80%,#ff4a5a,#b0001a 70%);box-shadow:inset 0 3px 6px rgba(255,255,255,.35),0 0 0 2px #0a0a0c,0 0 26px 8px rgba(255,40,70,.7)}
+.beacon.on.REG{background:radial-gradient(ellipse at 50% 80%,#5aa8ff,#0a46c0 70%);box-shadow:inset 0 3px 6px rgba(255,255,255,.35),0 0 0 2px #0a0a0c,0 0 26px 8px rgba(60,140,255,.7)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 筐体：クロムの縁＋LEDピラー */
+.cabinet{margin-top:18px;border:6px solid transparent;border-radius:28px 28px 18px 18px;
+  background:
+    radial-gradient(ellipse 110% 45% at 50% 0%,rgba(150,60,255,.25),transparent 70%) padding-box,
+    linear-gradient(180deg,#1d1730,#0d0b16 60%,#141022) padding-box,
+    linear-gradient(160deg,#f6f6fb,#6e6a86 22%,#24222f 44%,#d4d2e0 58%,#44415a 80%,#eeeef5) border-box;
+  box-shadow:0 0 0 2px #040308,0 30px 70px rgba(0,0,0,.85)}
+.cabinet.in-BIG{box-shadow:0 0 0 2px #040308,0 0 70px rgba(255,40,70,.55),0 30px 70px rgba(0,0,0,.85)}
+.cabinet.in-REG{box-shadow:0 0 0 2px #040308,0 0 70px rgba(60,140,255,.55),0 30px 70px rgba(0,0,0,.85)}
+.cabinet::before,.cabinet::after{content:"";position:absolute;top:70px;bottom:70px;width:9px;border-radius:6px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,#ff3fa4 0 7px,transparent 7px 14px,#ffc83d 14px 21px,transparent 21px 28px);background-size:100% 28px;
+  box-shadow:0 0 14px rgba(255,63,164,.7);animation:pillar 1.4s linear infinite;opacity:.9}
+.cabinet::before{left:-19px}.cabinet::after{right:-19px}
+.cabinet.in-BIG::before,.cabinet.in-BIG::after{background-image:repeating-linear-gradient(180deg,#ff2a40 0 7px,transparent 7px 14px);box-shadow:0 0 18px rgba(255,40,70,.9);animation-duration:.45s}
+.cabinet.in-REG::before,.cabinet.in-REG::after{background-image:repeating-linear-gradient(180deg,#3b8bff 0 7px,transparent 7px 14px);box-shadow:0 0 18px rgba(60,140,255,.9);animation-duration:.6s}
+@keyframes pillar{to{background-position:0 28px}}
+
+/* トップパネル：サンバースト */
+.marquee{height:98px;border:2px solid #07050c;border-radius:16px;background:radial-gradient(ellipse at 50% 120%,#ff3fa4 0%,#8a22e0 38%,#1c0834 78%)}
+.marquee::before{content:"";position:absolute;inset:-120%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.11) 0 7deg,transparent 7deg 20deg);animation:spin 50s linear infinite}
+.marquee::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 30px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.25)}
+.logo{font-size:44px;letter-spacing:.06em;-webkit-text-stroke:1px rgba(255,255,255,.35);filter:drop-shadow(0 0 10px rgba(255,79,209,.8)) drop-shadow(0 3px 0 #2a0a40)}
+.logo small{font-size:12px;-webkit-text-stroke:0;margin-top:0}
+.msg{border-color:#3a2d55;box-shadow:inset 0 0 10px rgba(0,0,0,.8)}
+
+/* リール周り */
+.bezel{background:linear-gradient(180deg,#e8e8f0,#7a7890 18%,#2a2838 50%,#7a7890 82%,#d8d8e2);padding:9px}
+.reels{box-shadow:inset 0 0 0 2px #000,inset 0 6px 14px rgba(0,0,0,.9)}
+.sl{border-radius:6px;background:#120f1c;border-color:#2c2640;color:#4a4560}
+
+/* 下パネル：GOGO!ランプ＋LED＋配当表 */
+.lowpanel{grid-template-columns:172px 1fr;align-items:stretch}
+.lowright{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.gogo{height:auto;min-height:104px;border:none;
+  background:repeating-radial-gradient(circle at 50% 55%,rgba(255,255,255,.035) 0 2px,transparent 2px 6px),radial-gradient(ellipse at 50% 60%,#2c1838,#0c0612);
+  box-shadow:0 0 0 3px #0a070f,0 0 0 6px #6d6884,0 0 0 8px #15121e,inset 0 6px 14px rgba(0,0,0,.85)}
+.gogo.on{box-shadow:0 0 0 3px #0a070f,0 0 0 6px #d7a8ff,0 0 0 8px #15121e,0 0 28px 8px rgba(255,63,200,.75),0 0 70px 20px rgba(150,40,255,.45),inset 0 0 18px rgba(255,255,255,.5)}
+.led{border-color:#2a1414;background:#070202}
+.paytable{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:linear-gradient(180deg,#0b0912,#06050a);border:1px solid #2c2540;border-radius:8px;padding:5px 4px}
+.pt{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:#ffc83d;font-variant-numeric:tabular-nums;line-height:1.1}
+.pt svg{width:34px;height:24px}
+.pt.big{color:#ff6b78}.pt.reg{color:#6ba6ff}.pt.rep{color:#7fd3ff}
+
+/* 操作卓 */
+.deck{background:linear-gradient(180deg,#45405e,#1b1829 30%,#100e18);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.6);border-radius:14px}
+.maxbet{border-radius:10px;border:2px solid #8a6a00;box-shadow:0 5px 0 #5a4300,0 0 18px rgba(255,200,61,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.lever .base{background:linear-gradient(180deg,#9a98aa,#2a2836);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.stopbtn{width:72px;height:46px;border-radius:12px 12px 14px 14px;border:2px solid #1e3a58;color:#6f93b8;font-size:11px;letter-spacing:.12em;
+  background:radial-gradient(ellipse at 50% 25%,#2a3e55,#0c141e 72%);box-shadow:0 6px 0 #04070b,inset 0 1px 0 rgba(255,255,255,.18)}
+.stopbtn.ready{border-color:#9fdcff;color:#04223f;background:radial-gradient(ellipse at 50% 25%,#e4f7ff,#3cc0ff 42%,#0a62b8);box-shadow:0 6px 0 #063060,0 0 18px rgba(60,192,255,.8),inset 0 1px 0 rgba(255,255,255,.8)}
+.stopbtn.press{transform:translateY(5px);border-color:#ffb3c0;color:#3a0010;background:radial-gradient(ellipse at 50% 30%,#ffe0e5,#ff3b5c 45%,#a0001e);box-shadow:0 1px 0 #600014,0 0 16px rgba(255,59,92,.75)}
+.tray{border-radius:10px;background:#09070f;border-color:#2a2440}
+.tray span:first-child::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a800 60%,#8a6200);box-shadow:0 0 6px rgba(255,200,61,.6)}
+
+@media (max-width:1290px){ .cabinet::before,.cabinet::after{display:none} }
+.btn.set{width:31px}
+@media (max-width:680px){
+  .logo{font-size:30px}.marquee{height:82px}
+  .lowpanel{grid-template-columns:112px 1fr}
+  .gogo{min-height:90px}
+  .pt svg{width:24px;height:17px}.pt{font-size:9px}
+  .stopbtn{width:58px}
+}
+@media (prefers-reduced-motion:reduce){
+  body::before,.marquee::before,.cabinet::before,.cabinet::after,.bulbs,.beacon.on::before{animation:none}
+}
 </style>
 </head>
 <body>
@@ -333,6 +446,7 @@ body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe60
   <!-- ===== 中央：データランプ＋筐体 ===== -->
   <main>
     <section class="datalamp" aria-label="データカウンター">
+      <div class="beacon" id="beacon" title="回転灯"></div>
       <div class="dl-top"><span class="dl-brand">DATA COUNTER</span><span class="dl-no">台番号 777</span></div>
       <div class="dl-grid">
         <div class="dl-cell big"><label>BIG</label><span id="dBig"></span></div>
@@ -380,10 +494,13 @@ body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe60
             <text class="txt" x="85" y="58" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="1">GOGO!</text>
           </svg>
         </div>
-        <div class="leds">
-          <div class="led"><label>CREDIT</label><span id="ledCredit"></span></div>
-          <div class="led"><label id="ledMidLabel">GAME</label><span id="ledMid"></span></div>
-          <div class="led"><label>PAYOUT</label><span id="ledPay"></span></div>
+        <div class="lowright">
+          <div class="leds">
+            <div class="led"><label>CREDIT</label><span id="ledCredit"></span></div>
+            <div class="led"><label id="ledMidLabel">GAME</label><span id="ledMid"></span></div>
+            <div class="led"><label>PAYOUT</label><span id="ledPay"></span></div>
+          </div>
+          <div class="paytable" id="paytable" aria-label="配当表"></div>
         </div>
       </div>
       <div class="deck">
@@ -1154,6 +1271,8 @@ function ui(force) {
 function den(n, d) { return d ? Math.round(n / d) : 0; }
 function renderUI() {
   uiQueued = false;
+  const bc = $('#beacon'); const bType = S.bonusGame ? S.bonusGame.type : '';
+  bc.classList.toggle('on', S.lampOn || !!S.bonusGame); bc.classList.toggle('BIG', bType === 'BIG'); bc.classList.toggle('REG', bType === 'REG');
   LED.credit.set(S.credit);
   const bg = S.bonusGame;
   $('#ledMidLabel').textContent = bg ? (bg.type === 'BIG' ? 'BIG' : 'REG') : 'GAME';
@@ -1359,6 +1478,9 @@ function frame(t) {
   if (uiQueued) renderUI();
   requestAnimationFrame(frame);
 }
+// 筐体の配当表
+$('#paytable').innerHTML = [['G', '8'], ['C', '2'], ['P', '10'], ['L', '14'], ['R', 'RE', 'rep'], ['7', 'BIG', 'big'], ['B', 'REG', 'reg']]
+  .map(([sym, v, cls]) => `<div class="pt ${cls || ''}"><svg viewBox="0 0 100 70"><use href="#sym-${sym}"/></svg>${v}</div>`).join('');
 buildRefTable(); measure(); renderUI(); msg('MAX BET → LEVER');
 requestAnimationFrame(frame);
 // 制御テーブルの事前計算（アイドル時に少しずつ）
