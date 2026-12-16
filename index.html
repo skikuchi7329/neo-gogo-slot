@@ -121,6 +121,7 @@ kbd{background:#2a2638;border:1px solid #4a4266;border-bottom-width:2px;border-r
 .cell svg{width:92%;height:92%;overflow:visible}
 .reel.blur .strip{filter:url(#mblur)}
 .reels.dark .reel{filter:brightness(.12)}
+.reels.boost{--g7boost:1}
 .reels.flash .reel{filter:brightness(1.25) saturate(1.2)}
 .lines{position:absolute;inset:6px;pointer-events:none;width:calc(100% - 12px);height:calc(100% - 12px)}
 .lines line{stroke:#ffe14d;stroke-width:4;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 4px #ff0)}
@@ -210,6 +211,7 @@ body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe60
     <filter id="mblur" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 3.2"/></filter>
     <filter id="gogoGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="sevenGlow" x="-40%" y="-50%" width="180%" height="200%"><feGaussianBlur stdDeviation="4.5"/></filter>
+    <filter id="sevenGlowStrong" x="-60%" y="-80%" width="220%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
     <filter id="starGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="gStar" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#fff04a"/><stop offset="1" stop-color="#ffb800"/></radialGradient>
     <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset=".35" stop-color="#ff1a2a"/><stop offset="1" stop-color="#c00012"/></linearGradient>
@@ -223,6 +225,10 @@ body.rainbowflash #freezeVeil{background:conic-gradient(from 0deg,#ff004c,#ffe60
     <symbol id="sym-7" viewBox="0 0 100 70" overflow="visible">
       <!-- 極太の7：影 → 黒フチ → 金フチ → 赤グラデ本体 -->
       <g transform="translate(50 35) scale(.9) translate(-50 -35)">
+      <!-- ボーナス成立告知中だけ現れる強い後光（--g7boost で切替） -->
+      <path d="M11 1 H89 V20 L65 69 H29 L52 24 H11 Z" fill="#fff27a" stroke="#ffd000" stroke-width="24" stroke-linejoin="round" filter="url(#sevenGlowStrong)" style="opacity:var(--g7boost,0)">
+        <animate attributeName="stroke-width" values="20;34;20" dur=".9s" repeatCount="indefinite"/>
+      </path>
       <!-- 7全体の後光（ゆっくり明滅） -->
       <path d="M11 1 H89 V20 L65 69 H29 L52 24 H11 Z" fill="#ffc21a" stroke="#ff8a00" stroke-width="19" stroke-linejoin="round" filter="url(#sevenGlow)" opacity=".75">
         <animate attributeName="opacity" values=".7;1;.7" dur="1.8s" repeatCount="indefinite"/>
@@ -995,13 +1001,14 @@ function lever() {
 function lightLamp(style) {
   if (S.lampOn) return;
   S.lampOn = true;
+  $('#reels').classList.add('boost'); // ボーナス成立告知中は7がさらに強く光る
   gogo.classList.remove('flicker');
   gogo.classList.add('on');
   if (style === 'rainbow') gogo.classList.add('rainbow');
   if (style !== 'silent') AudioSys.gako();
   if (!S.fast) { const rs = $('#reels'); rs.classList.add('flash'); setTimeout(() => rs.classList.remove('flash'), 90); }
 }
-function lampOff() { S.lampOn = false; gogo.classList.remove('on', 'rainbow'); }
+function lampOff() { S.lampOn = false; gogo.classList.remove('on', 'rainbow'); $('#reels').classList.remove('boost'); }
 
 // --------- STOP ---------
 function pressStop(r, overrideP) {
